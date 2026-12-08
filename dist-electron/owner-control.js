@@ -78,83 +78,60 @@ class OwnerControlLink {
   }
 
   managerRecords() {
-    const rows = this.sqlite.prepare(
-      "SELECT id, data, created_date FROM app_records WHERE entity='Staff'"
-    ).all();
-
-    return rows.map(row => ({
+    // This POS stores staff accounts in the normalized SQLite users table.
+    return this.sqlite.prepare(
+      "SELECT id, name, code, password_hash, role, active FROM users WHERE deleted_at IS NULL AND role='مدير' ORDER BY CASE WHEN code='1001' THEN 0 ELSE 1 END, id ASC"
+    ).all().map(row => ({
       id: String(row.id),
-      createdAt: String(row.created_date || ''),
-      data: safeJson(row.data)
-    })).filter(row => row.data && isManagerStaff(row.data)).sort((a, b) => {
-      const rank = row => (String(row.data.code || '') === '1001' ? 0 : 10) +
-        (row.data.role === 'manager' || row.data.role === 'مدير' ? 0 : 1);
-      return rank(a) - rank(b) || a.createdAt.localeCompare(b.createdAt);
-    });
+      name: String(row.name || ''),
+      code: String(row.code || ''),
+      passwordHash: String(row.password_hash || ''),
+      role: String(row.role || ''),
+      active: Number(row.active) === 1
+    }));
   }
 
   getManagerRecord() {
     const records = this.managerRecords();
-    const savedId = this.setting('remoteControlManagerStaffId', '');
+    const savedId = this.setting('remoteControlManagerUserId', '');
     const record = records.find(item => item.id === savedId) || records[0] || null;
-    if (record && record.id !== savedId) this.setSetting('remoteControlManagerStaffId', record.id);
+    if (record && record.id !== savedId) this.setSetting('remoteControlManagerUserId', record.id);
     return record;
   }
 
   getManager() {
     const record = this.getManagerRecord();
     if (!record) return null;
-
-    const name = String(record.data.name || '').trim().slice(0, 120);
-    const code = String(record.data.code || '').trim().slice(0, 20);
-    const storedPin = String(record.data.pin || '');
-    let passwordHash = String(record.data.pin_hash || '');
-    if (!name || !code || (!storedPin && !BCRYPT_HASH.test(passwordHash) && !BCRYPT_HASH.test(storedPin))) {
-      throw new Error('سجل المدير في Staff لا يحتوي الاسم أو كود الدخول أو كلمة المرور');
+    if (!record.name || !record.code || !BCRYPT_HASH.test(record.passwordHash)) {
+      throw new Error('حساب المدير في جدول users لا يحتوي بيانات دخول صالحة');
     }
-
-    // Keep the user-facing PIN field separate from its hash so the existing user editor
-    // never displays a bcrypt string or accidentally saves a hash as a password.
-    if (!BCRYPT_HASH.test(passwordHash)) {
-      passwordHash = BCRYPT_HASH.test(storedPin) ? storedPin : bcrypt.hashSync(storedPin, 10);
-      const nextData = { ...record.data, pin_hash: passwordHash };
-      this.sqlite.prepare(
-        "UPDATE app_records SET data=?, updated_date=? WHERE entity='Staff' AND id=?"
-      ).run(JSON.stringify(nextData), new Date().toISOString(), record.id);
-    }
-
     return {
       id: record.id,
-      name,
-      code,
+      name: record.name.slice(0, 120),
+      code: record.code.slice(0, 80),
       role: 'مدير',
-      active: record.data.active !== false,
+      active: record.active,
       passwordAlgorithm: 'bcrypt',
-      passwordHash
+      passwordHash: record.passwordHash
     };
   }
 
   getManagerLogs(managerId) {
     const cursor = safeJson(this.setting('remoteControlAuditCursor', ''));
     const rows = this.sqlite.prepare(
-      "SELECT id, data, created_date FROM app_records WHERE entity='AuditLog' ORDER BY created_date ASC, id ASC"
-    ).all();
+      'SELECT id, action, entity, entity_id, details, created_at FROM audit_log WHERE user_id=? ORDER BY created_at ASC, id ASC'
+    ).all(Number(managerId));
 
-    const managerRows = [];
-    for (const row of rows) {
-      const data = safeJson(row.data);
-      if (!data || String(data.staff_id || '') !== String(managerId)) continue;
-      if (data.source === 'owner-control') continue;
-      const entity = String(data.entity_type || '');
-      if (!MANAGER_LOG_ENTITIES.has(entity)) continue;
-      managerRows.push({
-        id: String(row.id),
-        createdAt: String(row.created_date || new Date().toISOString()),
-        data
-      });
-    }
+    const managerRows = rows.map(row => ({
+      id: String(row.id),
+      createdAt: String(row.created_at || new Date().toISOString()),
+      action: String(row.action || 'نشاط مدير'),
+      entity: String(row.entity || ''),
+      entityId: String(row.entity_id || ''),
+      details: String(row.details || '')
+    }));
 
-    // Start monitoring from link time; do not upload the restaurant's old audit history.
+    // Begin at link time so historical restaurant activity is not uploaded.
     if (!cursor || !cursor.createdAt || !cursor.id) {
       const latest = managerRows[managerRows.length - 1];
       this.setSetting('remoteControlAuditCursor', JSON.stringify({
@@ -166,23 +143,23 @@ class OwnerControlLink {
 
     return managerRows.filter(row =>
       row.createdAt > cursor.createdAt ||
-      (row.createdAt === cursor.createdAt && row.id > cursor.id)
+      (row.createdAt === cursor.createdAt && Number(row.id) > Number(cursor.id))
     ).slice(0, MAX_LOG_BATCH).map(row => {
-      const action = String(row.data.action || 'نشاط مدير');
-      const entity = String(row.data.entity_type || '');
-      const details = String(row.data.details || '').replace(/[\r\n]+/g, ' ').slice(0, 100);
+      let details = row.details;
+      const parsed = safeJson(details);
+      if (parsed && typeof parsed === 'object') details = Object.entries(parsed).map(([k,v]) => k + ': ' + String(v)).join(', ');
       return {
         id: 'pos-' + row.id,
         type: 'manager-action',
-        label: [action, entity, details].filter(Boolean).join(' — ').slice(0, 220),
-        actor: String(row.data.staff_name || 'المدير').slice(0, 80),
+        label: [row.action, row.entity, row.entityId, details.replace(/[\\r\\n]+/g, ' ')].filter(Boolean).join(' — ').slice(0, 220),
+        actor: 'المدير',
         createdAt: row.createdAt,
         cursor: { createdAt: row.createdAt, id: row.id }
       };
     });
   }
 
-  async postSync(config, payload) {
+    async postSync(config, payload) {
     const target = new URL('/api/client/sync', config.serverUrl);
     const response = await request(target.toString(), {
       method: 'POST',
@@ -211,62 +188,36 @@ class OwnerControlLink {
   applyOwnerManager(manager, serverRevision, currentRevision) {
     if (!manager || serverRevision <= currentRevision) return false;
     if (manager.passwordAlgorithm !== 'bcrypt' || !BCRYPT_HASH.test(String(manager.passwordHash || ''))) {
-      throw new Error('طريقة كلمة مرور المدير على الخادم لا تطابق نسخة الكاشير هذه');
+      throw new Error('طريقة كلمة مرور المدير على الخادم غير متوافقة');
     }
 
     const current = this.getManagerRecord();
-    if (!current) throw new Error('حساب المدير المحلي في Staff غير موجود؛ لم يتم تطبيق التعديل');
-
+    if (!current) throw new Error('حساب المدير المحلي غير موجود في جدول users');
     const name = String(manager.name || '').trim().slice(0, 120);
     const code = String(manager.code || '').trim().slice(0, 80);
     if (!name || !code) throw new Error('بيانات المدير القادمة من المالك غير مكتملة');
 
-    const staffRows = this.sqlite.prepare(
-      "SELECT id, data FROM app_records WHERE entity='Staff'"
-    ).all();
-    const conflict = staffRows.some(row => {
-      if (String(row.id) === current.id) return false;
-      const data = safeJson(row.data);
-      return data && String(data.code || '').trim().toLowerCase() === code.toLowerCase();
-    });
+    const conflict = this.sqlite.prepare(
+      'SELECT id FROM users WHERE code=? AND id<>? AND deleted_at IS NULL LIMIT 1'
+    ).get(code, Number(current.id));
     if (conflict) throw new Error('كود المدير الجديد مستخدم لحساب آخر؛ لم يتم تغيير البيانات');
 
     const now = new Date().toISOString();
-    const updatedData = {
-      ...current.data,
-      name,
-      code,
-      active: manager.active === false ? false : true,
-      pin: '',
-      pin_hash: String(manager.passwordHash)
-    };
-
     this.sqlite.transaction(() => {
       this.sqlite.prepare(
-        "UPDATE app_records SET data=?, updated_date=? WHERE entity='Staff' AND id=?"
-      ).run(JSON.stringify(updatedData), now, current.id);
+        'UPDATE users SET name=?, code=?, password_hash=?, active=?, updated_at=? WHERE id=?'
+      ).run(name, code, String(manager.passwordHash), manager.active === false ? 0 : 1, now, Number(current.id));
 
-      const auditId = crypto.randomBytes(12).toString('hex');
-      const auditData = {
-        staff_id: current.id,
-        staff_name: name,
-        action: 'تعديل المدير من لوحة المالك',
-        details: 'تم تحديث بيانات حساب المدير',
-        entity_type: 'Staff',
-        entity_id: current.id,
-        source: 'owner-control',
-        restaurant_id: String(updatedData.restaurant_id || '')
-      };
       this.sqlite.prepare(
-        "INSERT INTO app_records(entity,id,data,created_date,updated_date) VALUES ('AuditLog',?,?,?,?)"
-      ).run(auditId, JSON.stringify(auditData), now, now);
+        'INSERT INTO audit_log(user_id,action,entity,entity_id,details,created_at) VALUES(?,?,?,?,?,?)'
+      ).run(Number(current.id), 'تعديل المدير من لوحة المالك', 'users', String(current.id),
+        JSON.stringify({ source: 'owner-control' }), now);
       this.setSetting('remoteControlManagerRevision', serverRevision);
     })();
-
     return true;
   }
 
-  async sync() {
+    async sync() {
     if (this.running) return false;
     let config;
     try {
@@ -285,7 +236,7 @@ class OwnerControlLink {
     try {
       const manager = this.getManager();
       if (!manager) {
-        throw new Error('لم يتم العثور على حساب المدير الفعلي في سجلات Staff');
+        throw new Error('لم يتم العثور على حساب المدير في جدول users');
       }
 
       const localRevision = Math.max(0, Number.parseInt(this.setting('remoteControlManagerRevision'), 10) || 0);
@@ -298,7 +249,7 @@ class OwnerControlLink {
       });
 
       if (Number(result.managerStorageVersion) !== 1) {
-        throw new Error('خدمة المالك تحتاج تحديثًا لتتوافق مع سجلات Staff الفعلية؛ لم يتم تطبيق أي تعديل وارد على المدير');
+        throw new Error('خدمة المالك تحتاج تحديثًا للتوافق مع حساب المدير الفعلي');
       }
       const serverRevision = Math.max(0, Number.parseInt(result.managerRevision, 10) || 0);
       const managerChanged = this.applyOwnerManager(result.manager, serverRevision, localRevision);
