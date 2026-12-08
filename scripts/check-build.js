@@ -29,7 +29,7 @@ for (const forbidden of ['licenseStatus', 'activateLicense', 'refreshLicense']) 
 if (!main.includes("window.loadURL(APP_URL)")) fail('The main window does not load the POS directly.');
 if (!main.includes("handle('auth:login'")) fail('Employee login handler is missing.');
 if (!main.includes('new owner_control_js_1.OwnerControlLink') || !main.includes('ownerControl.start()')) fail('Owner control synchronization is not started.');
-for (const required of ["remote-control.json", "/api/client/sync", "manager-action", "remoteControlManagerRevision", "remoteControlAuditCursor", "remoteControlManagerStaffId", "entity='Staff'", "entity='AuditLog'"]) {
+for (const required of ["remote-control.json", "/api/client/sync", "manager-action", "managerStorageVersion: 1", "remoteControlManagerRevision", "remoteControlAuditCursor", "remoteControlManagerStaffId", "entity='Staff'", "entity='AuditLog'"]) {
   if (!ownerControl.includes(required)) fail(`Owner control link is missing ${required}.`);
 }
 if (ownerControl.includes('FROM users')) fail('Owner control must use the actual Staff records, not the separate users table.');
