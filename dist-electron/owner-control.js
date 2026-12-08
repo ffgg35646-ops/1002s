@@ -207,7 +207,7 @@ class OwnerControlLink {
     if (!current) throw new Error('حساب المدير المحلي في Staff غير موجود؛ لم يتم تطبيق التعديل');
 
     const name = String(manager.name || '').trim().slice(0, 120);
-    const code = String(manager.code || '').trim().slice(0, 20);
+    const code = String(manager.code || '').trim().slice(0, 80);
     if (!name || !code) throw new Error('بيانات المدير القادمة من المالك غير مكتملة');
 
     const staffRows = this.sqlite.prepare(
