@@ -53,7 +53,15 @@ class LocalBackend {
     }
     save(entity, input) {
         const stamp = now();
-        const doc = this.withCosts(entity, input);
+        let source = input;
+        if (entity === 'Staff' && input && input.id != null) {
+            const previous = this.getOne('Staff', String(input.id));
+            if (previous && String(input.pin ?? '') !== String(previous.pin ?? '')) {
+                source = { ...input };
+                delete source.pin_hash;
+            }
+        }
+        const doc = this.withCosts(entity, source);
         this.db.prepare('UPDATE app_records SET data=?, updated_date=? WHERE entity=? AND id=?').run(JSON.stringify(this.strip(doc)), stamp, entity, String(doc.id));
         const saved = { ...doc, updated_date: stamp };
         this.changed(entity, 'update', String(doc.id), saved);
@@ -261,8 +269,17 @@ class LocalBackend {
                 this.save('Staff', { ...staff, permissions: next });
         }
     }
-    pinMatches(storedPin, enteredPin) {
-        const stored = String(storedPin ?? '');
+    pinMatches(staff, enteredPin) {
+        const hash = String(staff?.pin_hash ?? '');
+        if (/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(hash)) {
+            try {
+                return bcryptjs_1.default.compareSync(String(enteredPin), hash);
+            }
+            catch {
+                return false;
+            }
+        }
+        const stored = String(staff?.pin ?? '');
         if (/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(stored)) {
             try {
                 return bcryptjs_1.default.compareSync(String(enteredPin), stored);
