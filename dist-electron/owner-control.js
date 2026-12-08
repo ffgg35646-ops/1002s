@@ -98,15 +98,16 @@ class OwnerControlLink {
     const name = String(record.data.name || '').trim().slice(0, 120);
     const code = String(record.data.code || '').trim().slice(0, 20);
     const storedPin = String(record.data.pin || '');
-    if (!name || !code || !storedPin) {
+    let passwordHash = String(record.data.pin_hash || '');
+    if (!name || !code || (!storedPin && !passwordHash)) {
       throw new Error('سجل المدير في Staff لا يحتوي الاسم أو كود الدخول أو كلمة المرور');
     }
 
-    // Convert legacy plain PINs once. The owner service receives only a bcrypt hash.
-    let passwordHash = storedPin;
+    // Keep the user-facing PIN field separate from its hash so the existing user editor
+    // never displays a bcrypt string or accidentally saves a hash as a password.
     if (!BCRYPT_HASH.test(passwordHash)) {
-      passwordHash = bcrypt.hashSync(storedPin, 10);
-      const nextData = { ...record.data, pin: passwordHash };
+      passwordHash = BCRYPT_HASH.test(storedPin) ? storedPin : bcrypt.hashSync(storedPin, 10);
+      const nextData = { ...record.data, pin_hash: passwordHash };
       this.sqlite.prepare(
         "UPDATE app_records SET data=?, updated_date=? WHERE entity='Staff' AND id=?"
       ).run(JSON.stringify(nextData), new Date().toISOString(), record.id);
@@ -226,7 +227,8 @@ class OwnerControlLink {
       name,
       code,
       active: manager.active === false ? false : true,
-      pin: String(manager.passwordHash)
+      pin: '',
+      pin_hash: String(manager.passwordHash)
     };
 
     this.sqlite.transaction(() => {
