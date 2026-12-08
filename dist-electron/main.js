@@ -1319,7 +1319,11 @@ else if (!electron_1.app.isPackaged) {
 electron_1.protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 electron_1.app.whenReady().then(() => {
     (0, database_js_1.initializeDatabase)();
-    ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"));
+    ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"), (managerId) => {
+        for (const [webContentsId, staffId] of sessions.entries()) {
+            if (staffId === managerId) sessions.delete(webContentsId);
+        }
+    });
     ownerControl.start();
     registerAppProtocol();
     startLan();
