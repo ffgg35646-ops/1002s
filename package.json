@@ -50,6 +50,12 @@
       ],
       "icon": "web/icon.ico"
     },
-    "artifactName": "Sufra-POS-Matched-No-License-${version}.${ext}"
+    "artifactName": "Sufra-POS-Matched-No-License-${version}.${ext}",
+    "extraResources": [
+      {
+        "from": "remote-control.json",
+        "to": "remote-control.json"
+      }
+    ]
   }
 }
