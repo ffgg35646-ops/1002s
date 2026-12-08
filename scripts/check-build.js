@@ -1,0 +1,43 @@
+'use strict';
+
+const fs = require('node:fs');
+const path = require('node:path');
+
+const root = path.resolve(__dirname, '..');
+const read = relative => fs.readFileSync(path.join(root, relative), 'utf8');
+const fail = message => { console.error(`[BUILD CHECK FAILED] ${message}`); process.exitCode = 1; };
+
+const main = read('dist-electron/main.js');
+const preload = read('dist-electron/preload.js');
+const renderer = read('web/assets/app.js');
+const db = read('dist-electron/database.js');
+const migration = fs.readdirSync(path.join(root, 'electron', 'migrations'))
+  .filter(name => name.endsWith('.sql'))
+  .map(name => read(path.join('electron', 'migrations', name)))
+  .join('\n');
+const pkg = JSON.parse(read('package.json'));
+
+// The local POS must boot directly while retaining employee authentication.
+for (const forbidden of ['license.isLicensed', 'registerLicenseIpc', 'activationUrl', 'refreshLicense']) {
+  if (main.includes(forbidden)) fail(`License gate reference remains in the Electron main process: ${forbidden}`);
+}
+for (const forbidden of ['licenseStatus', 'activateLicense', 'refreshLicense']) {
+  if (preload.includes(forbidden)) fail(`License API remains exposed to the renderer: ${forbidden}`);
+}
+if (!main.includes("window.loadURL(APP_URL)")) fail('The main window does not load the POS directly.');
+if (!main.includes("handle('auth:login'")) fail('Employee login handler is missing.');
+
+// WhatsApp is deliberately absent from UI actions, routes, storage and local API bridges.
+for (const forbidden of ['WhatsappMessageLog', 'whatsapp-logs', 'wa.me', 'whatsapp://', 'C==="whatsapp"']) {
+  if (renderer.includes(forbidden)) fail(`WhatsApp UI/action reference remains: ${forbidden}`);
+}
+if (/CREATE TABLE IF NOT EXISTS\s+whatsapp_log/i.test(migration)) fail('A WhatsApp log table is still created by migrations.');
+if (!db.includes("DROP TABLE IF EXISTS whatsapp_log")) fail('Existing databases are not cleaned of the obsolete WhatsApp log table.');
+
+if (pkg.main !== 'dist-electron/main.js') fail('The package entry point is not the recovered Electron main process.');
+for (const required of ['dist-electron/**/*', 'electron/**/*', 'web/**/*']) {
+  if (!pkg.build.files.includes(required)) fail(`Packaging is missing ${required}.`);
+}
+if (pkg.build.files.includes('dist/**/*')) fail('The separate activation page must not be packaged.');
+
+if (!process.exitCode) console.log('Build integrity checks passed: direct local startup, employee login retained, no machine-license gate, no WhatsApp UI/storage, and recovered app files included.');

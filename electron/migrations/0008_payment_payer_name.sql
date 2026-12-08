@@ -1,0 +1,1 @@
+ALTER TABLE payments ADD COLUMN payer_name TEXT NOT NULL DEFAULT '';

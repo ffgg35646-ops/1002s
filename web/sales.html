@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>تقرير المبيعات بالفواتير</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>تقرير المبيعات بالفواتير</h1>
+          <p>ملخص المبيعات ثم كل فاتورة في سطر — اضغط على الفاتورة لعرض تفاصيلها وطباعتها</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="sl-print" class="cx-btn">طباعة التقرير</button>
+          <button type="button" id="sl-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="sl-main">
+        <div class="cx-filters">
+          <label>من<input type="date" id="sl-from" /></label>
+          <label>إلى<input type="date" id="sl-to" /></label>
+          <label>الوردية<select id="sl-shift"></select></label>
+          <label>الكاشير<select id="sl-user"><option value="">الكل</option></select></label>
+          <label>النوع<select id="sl-type"><option value="">الكل</option><option value="dine_in">صالة</option><option value="takeaway">تيك أواي</option><option value="delivery">دليفري</option></select></label>
+          <label>طريقة الدفع<select id="sl-method"><option value="">الكل</option></select></label>
+          <label>رقم الفاتورة / الطلب<input id="sl-q" placeholder="بحث…" /></label>
+        </div>
+        <div class="cx-cards" id="sl-cards"></div>
+        <section class="cx-body" id="sl-list"><div class="cx-empty">جارٍ التحميل…</div></section>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/invoice-view.js"></script>
+    <script src="/sales.js"></script>
+  </body>
+</html>

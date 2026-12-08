@@ -1,0 +1,167 @@
+/* Desktop runtime tweaks: no hosted-builder badge, no browser chrome. */
+#base44-badge, [data-base44-badge], a[href*="base44.com"] { display: none !important; }
+html, body { overscroll-behavior: none; }
+
+/* ───────── Light / dark switch ───────── */
+.pos-theme-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; border-radius: 9px; font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; transition: background .15s, color .15s; }
+.pos-theme-toggle.in-sidebar { width: 32px; padding: 0; background: hsl(var(--secondary)); color: hsl(var(--primary)); border: 1px solid hsl(var(--border)); }
+.pos-theme-toggle.in-sidebar span { display: none; }
+.pos-theme-toggle.in-sidebar:hover { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
+.pos-theme-toggle.on-login { margin-inline-start: 8px; padding: 0 10px; background: #1f2937; color: #fcd34d; border: 0; }
+html:not(.dark) .pos-theme-toggle.on-login { background: #fff; color: #b45309; box-shadow: 0 1px 3px #0003; }
+
+/* ───────── Takeaway customer name ───────── */
+.pos-takeaway-name { background: #fff; color: #111827; border: 2px solid #e2aa3c; font-family: inherit; }
+.pos-takeaway-name::placeholder { color: #8a6d2b; font-weight: 600; }
+.pos-takeaway-name:focus { border-color: #f59e0b; box-shadow: 0 0 0 3px #f59e0b40; }
+
+/* ───────── Cashier scroll arrows ───────── */
+.pos-scroll-btn { display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--mc-button-border, #e6e6e6); background: var(--mc-section, #2196f3); color: #fff; font-size: 15px; font-weight: 800; cursor: pointer; user-select: none; box-shadow: 0 1px 3px rgba(0,0,0,.22); transition: filter .12s, transform .08s; }
+.pos-scroll-btn:hover { filter: brightness(1.1); }
+.pos-scroll-btn:active { transform: scale(.95); filter: brightness(.9); }
+
+/* ───────── Move order to another table ───────── */
+.pos-move-overlay { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pos-move-card { width: 100%; max-width: 460px; background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 22px; font-family: inherit; }
+.pos-move-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.pos-move-head h2 { font-size: 18px; font-weight: 700; margin: 0; }
+.pos-move-x { background: none; border: 0; color: hsl(var(--muted-foreground)); font-size: 18px; cursor: pointer; }
+.pos-move-sub { font-size: 13px; color: hsl(var(--muted-foreground)); margin: 0 0 14px; }
+.pos-move-hall { width: 100%; height: 42px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); padding: 0 12px; font-family: inherit; font-size: 14px; margin-bottom: 14px; }
+.pos-move-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 10px; max-height: 300px; overflow: auto; }
+.pos-move-table { height: 64px; border-radius: 12px; border: 0; background: #16a34a; color: #fff; font-size: 20px; font-weight: 800; cursor: pointer; font-family: inherit; }
+.pos-move-table:hover { filter: brightness(1.1); }
+.pos-move-table:disabled { opacity: .5; cursor: wait; }
+.pos-move-empty { grid-column: 1 / -1; text-align: center; padding: 18px; color: hsl(var(--muted-foreground)); font-size: 14px; }
+.pos-move-msg { margin-top: 12px; font-size: 13px; color: hsl(var(--primary)); min-height: 18px; }
+
+/* Today's orders: a wide, high-contrast scrollbar that is easy to drag by touch */
+body[data-route="/orders"] *::-webkit-scrollbar { width: 22px; height: 22px; }
+body[data-route="/orders"] *::-webkit-scrollbar-track { background: rgba(127, 127, 127, 0.18); border-radius: 11px; }
+body[data-route="/orders"] *::-webkit-scrollbar-thumb { background: #05a4fa; border-radius: 11px; border: 3px solid transparent; background-clip: padding-box; min-height: 60px; }
+body[data-route="/orders"] *::-webkit-scrollbar-thumb:hover, body[data-route="/orders"] *::-webkit-scrollbar-thumb:active { background-color: #e3a339; }
+body[data-route="/orders"] *::-webkit-scrollbar-button { display: none; }
+/* reservation alert on every screen (offline-shim.js) */
+.pos-res-alert { position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 9999; background: #111827; color: #fff; border: 3px solid #fcd34d; border-radius: 16px; padding: 14px 18px; box-shadow: 0 10px 40px rgba(0,0,0,.5); font-family: Cairo, Tahoma, sans-serif; direction: rtl; min-width: 340px; max-width: 92vw; }
+.pos-res-alert.due { border-color: #ef4444; }
+.pos-res-alert b { font-size: 18px; } .pos-res-alert p { margin: 4px 0; font-size: 15px; }
+.pos-res-alert button { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; font: inherit; font-weight: 800; cursor: pointer; margin-left: 8px; margin-top: 6px; }
+/* tables screen: table pictures (offline-shim.js __posTableTile) */
+.pos-table-tile { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px; min-width: 120px; min-height: 150px; border-radius: 16px; background: transparent; border: 0; cursor: pointer; user-select: none; transition: transform .1s; }
+.pos-table-tile:active { transform: scale(.96); }
+.pos-table-tile svg { display: block; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.pos-table-state { color: #fff; font-weight: 800; font-size: 13px; padding: 2px 10px; border-radius: 999px; }
+.pos-table-extra { font-size: 12px; font-weight: 700; color: hsl(var(--foreground)); max-width: 130px; text-align: center; }
+/* captains */
+.pos-captain-btn { display: inline-flex; align-items: center; padding: 8px 16px; margin-left: 8px; border-radius: 10px; background: #e3a339; color: #111; font-weight: 800; font-size: 15px; white-space: nowrap; text-decoration: none; }
+.pos-cap-pick { position: fixed; inset: 0; background: rgba(0,0,0,.6); z-index: 9999; display: flex; align-items: center; justify-content: center; font-family: Cairo, Tahoma, sans-serif; direction: rtl; }
+.pos-cap-box { background: hsl(var(--card)); color: hsl(var(--foreground)); border-radius: 16px; padding: 18px; width: min(520px, 92vw); display: flex; flex-direction: column; gap: 12px; }
+.pos-cap-box b { font-size: 18px; }
+.pos-cap-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.pos-cap-grid button, .pos-cap-cancel { min-height: 56px; border-radius: 12px; border: 2px solid hsl(var(--border)); background: #05a4fa; color: #fff; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+.pos-cap-grid button.on { border-color: #fcd34d; }
+.pos-cap-cancel { background: hsl(var(--secondary)); color: hsl(var(--foreground)); }
+
+/* Cashier mode: the cashier screen only */
+html.pos-cashier-only aside, html.pos-cashier-only [title="إظهار القائمة"], html.pos-cashier-only [title="إخفاء القائمة"], html.pos-cashier-only [title="القائمة الجانبية"] { display: none !important; }
+#pos-logout-btn.pos-logout-tile { background: #dc2626 !important; color: #fff !important; flex-shrink: 0; }
+#pos-logout-btn.pos-logout-float { position: fixed; top: 8px; left: 8px; z-index: 70; height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: #dc2626; color: #fff; font: 800 15px Cairo, Tahoma, sans-serif; box-shadow: 0 4px 14px rgba(0,0,0,.3); cursor: pointer; }
+#pos-refund-back { position: fixed; bottom: 14px; left: 14px; z-index: 70; height: 56px; padding: 0 22px; border-radius: 14px; border: 0; background: #05a4fa; color: #fff; font: 800 17px Cairo, Tahoma, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); cursor: pointer; }
+.pos-mini-modal { position: fixed; inset: 0; z-index: 95; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; padding: 14px; }
+.pos-mini-box { width: min(420px, 100%); background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 8px; font-family: Cairo, Tahoma, sans-serif; }
+.pos-mini-box h3 { margin: 0 0 4px; font-size: 18px; font-weight: 900; }
+.pos-mini-box label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; }
+.pos-mini-box input { height: 44px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); padding: 0 10px; font: inherit; font-size: 16px; }
+.pos-mini-err { color: #ef4444; min-height: 18px; margin: 0; font-size: 13px; }
+.pos-mini-act { display: flex; gap: 8px; }
+.pos-mini-act button { flex: 1; height: 48px; border-radius: 10px; border: 0; font: 800 16px Cairo, Tahoma, sans-serif; cursor: pointer; background: #e5e7eb; color: #111; }
+.pos-mini-act button[data-a=save] { background: #05a4fa; color: #fff; }
+.pos-mini-toast { position: fixed; top: 16px; left: 50%; transform: translateX(-50%); z-index: 99; background: #dc2626; color: #fff; padding: 12px 20px; border-radius: 12px; font: 800 15px Cairo, Tahoma, sans-serif; box-shadow: 0 6px 20px rgba(0,0,0,.35); }
+
+/* login keypad (tools/patch-web.mjs "compact login keypad"): 40px keys fit a 768px-high screen with the support
+   numbers visible; taller screens get roomier keys */
+@media (min-height: 860px) { .pos-login-keys > button { height: 3.25rem; } }
+@media (min-height: 1000px) { .pos-login-keys > button { height: 3.5rem; } }
+
+/* cashier-only on the tables screen: the tables and their actions only, no hall management */
+html.pos-cashier-only .pos-halls-tab, html.pos-cashier-only .pos-halls-manage, html.pos-cashier-only [title="إظهار/إخفاء القائمة"] { display: none !important; }
+
+/* shift close: every figure opens the movements behind it */
+.pos-src-row { background: none; border: 0; padding: 2px 4px; border-radius: 6px; cursor: pointer; text-align: inherit; }
+.pos-src-row:hover { background: hsl(var(--secondary)); }
+.pos-src-row.pos-src-warn { background: rgba(245, 158, 11, .15); outline: 1px dashed #f59e0b; }
+.pos-src-pop { position: fixed; inset: 0; z-index: 9999; background: rgba(0,0,0,.55); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.pos-src-card { background: hsl(var(--card, 222 47% 11%)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); border-radius: 14px; width: min(560px, 100%); max-height: 80vh; overflow: auto; padding: 14px; font-size: 14px; }
+.pos-src-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+.pos-src-head button { background: hsl(var(--secondary)); border: 0; border-radius: 8px; width: 32px; height: 32px; color: inherit; cursor: pointer; }
+.pos-src-card table { width: 100%; border-collapse: collapse; }
+.pos-src-card td { padding: 6px 4px; border-bottom: 1px solid hsl(var(--border)); }
+.pos-src-card td.n { text-align: left; white-space: nowrap; font-weight: 700; }
+.pos-src-card tr.t td { font-weight: 800; border-bottom: 0; }
+.pos-src-note { margin-top: 8px; font-size: 12px; color: #f59e0b; }
+
+/* delivery: running order alert, driver picker, order details */
+.pos-dl-modal { z-index: 120; }
+.pos-dl-q { margin: 4px 0 8px; font-size: 18px; font-weight: 800; line-height: 1.7; }
+.pos-dl-details .pos-mini-box { width: min(560px, 100%); max-height: 88vh; overflow-y: auto; }
+.pos-dl-order { border: 2px solid hsl(var(--border)); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+.pos-dl-head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 15px; }
+.pos-dl-stage { margin-inline-start: auto; background: #f59e0b; color: #111; border-radius: 999px; padding: 2px 10px; font-weight: 800; font-size: 13px; }
+.pos-dl-meta { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; opacity: .9; }
+.pos-dl-items { width: 100%; border-collapse: collapse; font-size: 14px; }
+.pos-dl-items th, .pos-dl-items td { border-bottom: 1px solid hsl(var(--border)); padding: 4px 6px; text-align: right; }
+.pos-dl-items th { font-size: 12px; opacity: .75; }
+.pos-dl-mod { font-size: 12px; opacity: .75; }
+.pos-dl-row { display: flex; justify-content: space-between; font-size: 14px; }
+.pos-dl-total { font-weight: 900; font-size: 16px; }
+.pos-dl-drivers { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 55vh; overflow-y: auto; }
+.pos-dl-drivers button { min-height: 56px; border-radius: 12px; border: 2px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); font: 800 16px Cairo, Tahoma, sans-serif; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.pos-dl-drivers button:hover { border-color: #7c3aed; background: rgba(124,58,237,.12); }
+.pos-dl-drivers small { font-size: 12px; font-weight: 600; opacity: .75; }
+
+/* settings → المنافذ */
+.pos-ports { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 14px; background: hsl(var(--card)); color: hsl(var(--foreground)); border: 1px solid hsl(var(--border)); font-family: Cairo, Tahoma, sans-serif; }
+.pos-ports h2 { margin: 0; font-size: 20px; font-weight: 900; }
+.pos-ports-help { margin: 0; font-size: 13px; opacity: .8; line-height: 1.7; }
+.pos-ports-table { width: 100%; border-collapse: collapse; }
+.pos-ports-table th, .pos-ports-table td { padding: 6px; border-bottom: 1px solid hsl(var(--border)); text-align: right; font-size: 14px; }
+.pos-ports-table input, .pos-ports-table select { width: 100%; height: 42px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); padding: 0 8px; font: inherit; }
+.pos-ports-act { white-space: nowrap; }
+.pos-ports-act button, .pos-ports-bar button { height: 40px; padding: 0 14px; border-radius: 10px; border: 0; margin-inline-start: 6px; font: 800 14px Cairo, Tahoma, sans-serif; cursor: pointer; background: #e5e7eb; color: #111; }
+.pos-ports-act .pos-ports-del { background: #dc2626; color: #fff; }
+.pos-ports-bar { display: flex; gap: 8px; }
+.pos-ports-bar .pos-ports-save { background: #16a34a; color: #fff; }
+.pos-ports-empty { text-align: center !important; opacity: .7; padding: 18px !important; }
+.pos-ports-msg { margin: 0; min-height: 20px; font-weight: 800; color: #0ea5e9; }
+
+/* delivery customer window: close X */
+.pos-dlg-x { width: 40px; height: 40px; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: #dc2626; color: #fff; border: 0; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); }
+.pos-dlg-x:hover { background: #b91c1c; }
+
+/* delivery: orders with drivers — action buttons (explicit colours, not all are in the compiled utility CSS) */
+.pos-dk-act { color: #fff !important; border: 0; min-width: 110px; }
+.pos-dk-act:disabled { opacity: .45; cursor: not-allowed; }
+.pos-dk-all { background: #334155 !important; }
+.pos-dk-delivered { background: #16a34a !important; }
+.pos-dk-cash { background: #2563eb !important; }
+button.pos-dk-act.pos-dl-switch { background: #b45309 !important; }
+.pos-dk-cashstate { white-space: nowrap; }
+.pos-drv-fee select, .pos-drv-fee input { margin-top: 2px; }
+.pos-raw-report-btn { margin-inline-start: 12px; padding: 6px 14px; border-radius: 10px; background: #7c3aed; color: #fff; font-weight: 700; border: 0; cursor: pointer; }
+.pos-raw-report-btn:disabled { opacity: .5; }
+.pos-cr-list { display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow: auto; margin: 4px 0; }
+.pos-cr-list button { text-align: right; padding: 6px 10px; border-radius: 8px; border: 1px solid #cbd5e1; background: #f8fafc; color: #111; cursor: pointer; }
+.pos-cr-list button.on { background: #16a34a; color: #fff; border-color: #16a34a; }
+.pos-cr-pick { font-weight: 700; color: #16a34a; margin: 4px 0; }
+.pos-cr-new summary { cursor: pointer; font-weight: 700; margin: 6px 0; }
+
+/* driver settlement: how the money is received from the driver */
+.pos-settle-pay { display: flex; flex-direction: column; gap: 6px; }
+.pos-settle-lbl { font-size: 12px; color: hsl(var(--muted-foreground)); }
+.pos-settle-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pos-settle-modes button { height: 34px; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.pos-settle-modes button.on { background: #16a34a; border-color: #16a34a; color: #fff; }
+.pos-settle-pay select, .pos-settle-parts input { width: 100%; height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); font: inherit; }
+.pos-settle-parts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pos-settle-parts label { font-size: 12px; color: hsl(var(--muted-foreground)); display: flex; flex-direction: column; gap: 2px; }
+.pos-settle-note { font-size: 11px; color: hsl(var(--muted-foreground)); margin: 0; }

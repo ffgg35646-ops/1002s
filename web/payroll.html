@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الموظفين والمرتبات</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>الموظفين والمرتبات</h1>
+          <p>بيانات الموظفين، الحضور والانصراف والتأخير والغياب، السلف والخصومات، صافي المرتب وصرفه — مرتبط بالمصروفات والخزينة مرة واحدة</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="pg-back-btn" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="pg-main">
+        <div class="cx-tabs">
+          <button type="button" class="cx-tab active" data-tab="attendance">الحضور اليوم</button>
+          <button type="button" class="cx-tab" data-tab="employees">الموظفون</button>
+          <button type="button" class="cx-tab" data-tab="advances">السلف والخصومات</button>
+          <button type="button" class="cx-tab" data-tab="payroll">المرتبات</button>
+          <button type="button" class="cx-tab" data-tab="reports">تقارير الحضور</button>
+        </div>
+        <div id="py-body"></div>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/payroll.js"></script>
+  </body>
+</html>

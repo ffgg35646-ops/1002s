@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الحجوزات</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>الحجوزات</h1>
+          <p>حجز صالة بطاولة، تيك أواي بوقت استلام، أو دليفري بوقت وعنوان — مع تنبيه عند اقتراب الموعد وتحويل الحجز إلى طلب فعلي</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="rs-new" class="cx-btn cx-primary" style="height:48px;font-size:16px">+ حجز جديد</button>
+          <button type="button" id="rs-back" class="cx-btn">رجوع ←</button>
+        </div>
+      </header>
+      <div id="rs-main">
+        <div class="cx-filters">
+          <label>التاريخ<input type="date" id="rs-day" /></label>
+          <label>النوع<select id="rs-type"><option value="">الكل</option><option value="dine_in">صالة</option><option value="takeaway">تيك أواي</option><option value="delivery">دليفري</option></select></label>
+          <label>الحالة<select id="rs-status"><option value="open">القادمة (غير المنتهية)</option><option value="">الكل</option><option value="pending">في الانتظار</option><option value="confirmed">مؤكد</option><option value="converted">تحوّل لطلب</option><option value="cancelled">ملغي</option></select></label>
+          <label>بحث<input id="rs-q" placeholder="اسم أو هاتف…" /></label>
+          <label>التنبيه قبل الموعد (دقيقة)<input type="number" id="rs-lead" min="0" style="min-width:100px" /></label>
+        </div>
+        <div class="cx-cards" id="rs-cards"></div>
+        <div id="rs-list" class="rs-list"></div>
+        <p class="pg-note" style="margin-top:14px"><a class="pg-link" href="/reservations?old=1">إدارة الطاولات وحالاتها (الشاشة السابقة)</a></p>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/reservations.js"></script>
+  </body>
+</html>

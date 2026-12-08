@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الدخول من الموبايل</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>📱 الدخول من الموبايل</h1>
+          <p>افتح السيستم من موبايلك أو أي جهاز تاني على نفس واي فاي المطعم، باسمك وكلمة سرك وبصلاحياتك</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="pa-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="pa-main">
+        <section class="cx-body pg-form" style="padding:16px">
+          <label class="pg-check"><input type="checkbox" id="pa-on" /> <b>تشغيل الدخول من الموبايل</b></label>
+          <label style="max-width:220px;margin-top:10px">رقم المنفذ (Port)<input type="number" id="pa-port" min="1024" max="65535" dir="ltr" /></label>
+          <div class="pg-actions" style="margin-top:12px">
+            <button type="button" id="pa-save" class="cx-btn cx-primary" style="height:48px;font-size:16px">حفظ</button>
+          </div>
+          <div class="pg-msg" id="pa-msg"></div>
+        </section>
+        <section class="cx-body" style="padding:16px;margin-top:14px" id="pa-info"></section>
+        <section class="cx-body" style="padding:16px;margin-top:14px">
+          <h2 style="margin:0 0 8px;font-size:17px;font-weight:800">إزاي تفتحه من الموبايل</h2>
+          <ol class="pa-steps">
+            <li>الموبايل يكون متوصل على <b>نفس الواي فاي</b> اللي الكمبيوتر ده عليه.</li>
+            <li>افتح المتصفح (Chrome / Safari) واكتب العنوان اللي فوق بالظبط.</li>
+            <li>ادخل باسمك وكلمة سرك — هتشوف بس الشاشات اللي صلاحياتك تسمح بيها.</li>
+            <li>أول مرة تشغّله، لو ويندوز سأل "السماح بالوصول" اختار <b>الشبكات الخاصة (Private)</b> واضغط سماح.</li>
+          </ol>
+          <p class="pg-note">الكمبيوتر ده لازم يكون شغّال والبرنامج مفتوح. الطباعة والنسخ الاحتياطي من جهاز الكاشير بس. مفيش حد يقدر يشوف أي بيانات من غير ما يدخل باسم وكلمة سر، والمحاولات الغلط الكتير من نفس الجهاز بتتوقف 5 دقايق.</p>
+        </section>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/phone-access.js"></script>
+  </body>
+</html>

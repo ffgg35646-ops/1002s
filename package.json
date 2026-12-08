@@ -1,0 +1,55 @@
+{
+  "name": "sufra-pos-matched",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Recovered Sufra POS application with original workflows; activation and WhatsApp features removed",
+  "main": "dist-electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "check": "node scripts/check-js.js && node scripts/check-build.js",
+    "rebuild:native": "electron-rebuild --force --which-module better-sqlite3 --version 22.3.27",
+    "dist:portable": "npm run rebuild:native && electron-builder --win portable --x64 --publish never",
+    "dist:portable:dir": "npm run rebuild:native && electron-builder --win dir --x64 --publish never"
+  },
+  "dependencies": {
+    "bcryptjs": "3.0.3",
+    "better-sqlite3": "8.7.0",
+    "drizzle-orm": "0.44.7",
+    "undici": "5.29.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@electron/rebuild": "3.7.2",
+    "electron": "22.3.27",
+    "electron-builder": "24.13.3"
+  },
+  "build": {
+    "appId": "com.sufra.pos.independent",
+    "productName": "Sufra POS",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist-electron/**/*",
+      "electron/**/*",
+      "web/**/*",
+      "package.json"
+    ],
+    "asar": true,
+    "asarUnpack": [
+      "node_modules/better-sqlite3/**/*"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "web/icon.ico"
+    },
+    "artifactName": "Sufra-POS-Matched-No-License-${version}.${ext}"
+  }
+}

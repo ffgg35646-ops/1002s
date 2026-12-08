@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>حسابات العملاء والموردين</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>حسابات العملاء والموردين</h1>
+          <p>البيع الآجل للعملاء والشراء الآجل من الموردين، السداد الكامل أو بالأقساط، كشف الحساب — وكل دفعة مرتبطة بحركة الخزينة مرة واحدة</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="pg-back-btn" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="pg-main">
+        <div class="cx-tabs">
+          <button type="button" class="cx-tab active" data-tab="customer">العملاء</button>
+          <button type="button" class="cx-tab" data-tab="supplier">الموردين</button>
+          <button type="button" class="cx-tab" data-tab="due">الأقساط المستحقة</button>
+        </div>
+        <div class="cx-cards" id="ac-cards"></div>
+        <div class="ac-grid">
+          <section class="cx-body ac-side">
+            <div class="ac-side-top"><input id="ac-q" placeholder="بحث بالاسم أو الهاتف…" /><button type="button" class="cx-btn cx-primary" id="ac-add">+ جديد</button></div>
+            <div id="ac-parties"></div>
+          </section>
+          <section class="cx-body ac-detail" id="ac-detail"><div class="cx-empty">اختر عميلاً أو مورداً</div></section>
+        </div>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/invoice-view.js"></script>
+    <script src="/accounts.js"></script>
+  </body>
+</html>

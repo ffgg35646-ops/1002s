@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>تكويد الكومبو</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>تكويد الكومبو والعروض</h1>
+          <p>الكومبو صنف بسعر واحد يضم عدة أصناف — يظهر في شاشة البيع داخل القسم المختار، ويخصم مخزون ووصفات الأصناف التي بداخله</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="cb-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+
+      <div class="pg-grid" id="cb-main">
+        <form class="pg-form" id="cb-form" autocomplete="off">
+          <h2 id="cb-title">كومبو جديد</h2>
+          <label>اسم الكومبو<input id="cb-name" required maxlength="80" placeholder="مثال: كومبو بيج برجر" /></label>
+          <div class="pg-row">
+            <label>القسم في شاشة البيع<select id="cb-category"></select></label>
+            <label>سعر الكومبو<input id="cb-price" type="number" min="0" step="0.01" required /></label>
+          </div>
+          <label>لون الزر
+            <input id="cb-color" type="color" value="#e3a339" />
+          </label>
+          <div class="pg-swatches" id="cb-swatches"></div>
+          <div>
+            <div class="pg-row" style="align-items:center;margin-bottom:6px">
+              <strong style="font-size:15px">مكونات الكومبو</strong>
+              <span id="cb-worth" style="text-align:left;font-size:13px;color:hsl(var(--muted-foreground))"></span>
+            </div>
+            <div class="pg-items" id="cb-items"></div>
+            <div class="pg-row" style="margin-top:8px">
+              <select id="cb-add-product"></select>
+              <button type="button" class="cx-btn" id="cb-add" style="flex:0 0 auto">+ إضافة للكومبو</button>
+            </div>
+          </div>
+          <label class="pg-check"><input id="cb-active" type="checkbox" checked /> يظهر في شاشة البيع</label>
+          <label class="pg-check"><input id="cb-nodisc" type="checkbox" /> لا تُطبَّق عليه خصومات الأقسام أو الكل</label>
+          <div class="pg-msg" id="cb-msg"></div>
+          <div class="pg-actions">
+            <button type="submit" class="cx-btn cx-primary" id="cb-save">حفظ الكومبو</button>
+            <button type="button" class="cx-btn" id="cb-new">جديد</button>
+          </div>
+        </form>
+
+        <section class="cx-body" id="cb-list"><div class="cx-empty">جارٍ التحميل…</div></section>
+      </div>
+    </div>
+    <script src="/combos.js"></script>
+  </body>
+</html>

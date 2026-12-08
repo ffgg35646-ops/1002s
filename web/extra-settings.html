@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الخدمة والضريبة ونوع الفاتورة</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>الخدمة والضريبة ونوع فاتورة البيع</h1>
+          <p>إعداد منفصل لكل نوع طلب، يُطبَّق تلقائياً في شاشة البيع حسب نوع الطلب</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="xs-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="xs-main">
+        <section class="cx-body" style="padding:16px">
+          <h2 style="margin:0 0 6px;font-size:18px;font-weight:800">الخدمة والضريبة حسب نوع الطلب</h2>
+          <p class="pg-note">لو لم تحفظ هنا شيئاً يظل البرنامج يستخدم نسبة الخدمة والضريبة العامة من الإعدادات لكل الأنواع.</p>
+          <label class="pg-check" style="margin-bottom:10px"><input type="checkbox" id="xs-enabled" /> تفعيل الإعداد حسب نوع الطلب</label>
+          <div id="xs-types" class="xs-types"></div>
+        </section>
+        <section class="cx-body" style="padding:16px;margin-top:14px">
+          <h2 style="margin:0 0 6px;font-size:18px;font-weight:800">إعدادات الطباعة — نوع فاتورة البيع</h2>
+          <div class="xs-choice">
+            <label class="xs-radio"><input type="radio" name="xs-style" value="normal" /> <b>عادية</b><span>التصميم الحالي كما هو</span></label>
+            <label class="xs-radio"><input type="radio" name="xs-style" value="short" /> <b>مختصرة</b><span>تصميم مختصر: رقم الفاتورة والوقت، الأصناف، الإجمالي وطريقة الدفع</span></label>
+          </div>
+        </section>
+        <div class="pg-actions" style="margin-top:14px">
+          <button type="button" id="xs-save" class="cx-btn cx-primary" style="height:52px;font-size:17px">حفظ الإعدادات</button>
+        </div>
+        <div class="pg-msg" id="xs-msg"></div>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/extra-settings.js"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>تقارير الوصفات والمخزون</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>تقارير الوصفات والتكلفة والمخزون</h1>
+          <p>تكلفة كل وصفة وهامش الربح، أرباح الأصناف، استهلاك الخامات، حركة المخزون والجرد والمشتريات</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="cx-print" class="cx-btn">طباعة</button>
+          <button type="button" id="cx-export" class="cx-btn">تصدير Excel</button>
+          <button type="button" id="cx-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+
+      <nav class="cx-tabs" id="cx-tabs"></nav>
+
+      <section class="cx-filters">
+        <label>من<input type="date" id="cx-from" /></label>
+        <label>إلى<input type="date" id="cx-to" /></label>
+        <label>الصنف<select id="cx-product"><option value="">كل الأصناف</option></select></label>
+        <label>الخامة<select id="cx-material"><option value="">كل الخامات</option></select></label>
+        <button type="button" id="cx-refresh" class="cx-btn cx-primary">تحديث</button>
+      </section>
+
+      <div id="cx-note" class="cx-note"></div>
+      <section id="cx-cards" class="cx-cards"></section>
+      <section id="cx-body" class="cx-body"><div class="cx-empty">جارٍ التحميل…</div></section>
+    </div>
+    <script src="/costing.js"></script>
+  </body>
+</html>

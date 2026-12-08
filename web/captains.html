@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الكباتن وحساب الكابتن</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>الكباتن وحساب الكابتن</h1>
+          <p>الكباتن منفصلون عن مستخدمي الكاشير — لكل كابتن طاولاته وطلباته وإجمالي حسابه</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="cp-print" class="cx-btn">طباعة</button>
+          <button type="button" id="cp-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="cp-main">
+        <div class="cx-tabs">
+          <button type="button" class="cx-tab active" data-tab="account">حساب الكابتن</button>
+          <button type="button" class="cx-tab" data-tab="manage">تكويد الكباتن</button>
+        </div>
+        <div id="cp-account">
+          <div class="cx-filters">
+            <label>من<input type="date" id="cp-from" /></label>
+            <label>إلى<input type="date" id="cp-to" /></label>
+            <label>الوردية<select id="cp-shift"></select></label>
+          </div>
+          <div class="cx-cards" id="cp-cards"></div>
+          <section class="cx-body" id="cp-list"></section>
+        </div>
+        <div id="cp-manage" style="display:none">
+          <div class="pg-grid">
+            <form class="pg-form" id="cp-form">
+              <h2 id="cp-form-title">كابتن جديد</h2>
+              <label>الاسم *<input id="cp-name" required /></label>
+              <label>الهاتف<input id="cp-phone" inputmode="tel" /></label>
+              <label>بيانات أخرى<input id="cp-notes" /></label>
+              <label class="pg-check"><input type="checkbox" id="cp-active" checked /> نشط</label>
+              <label>الطاولات الثابتة (اتركها فارغة = بدون طاولة ثابتة)</label>
+              <div id="cp-tables" class="cp-tables"></div>
+              <div class="pg-msg" id="cp-msg"></div>
+              <div class="pg-actions"><button type="submit" class="cx-btn cx-primary">حفظ</button><button type="button" class="cx-btn" id="cp-reset">جديد</button></div>
+            </form>
+            <section class="cx-body" id="cp-people"></section>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/captains.js"></script>
+  </body>
+</html>

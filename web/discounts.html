@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>الخصومات</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>الخصومات</h1>
+          <p>خصم على كل الأصناف أو على قسم أو على صنف واحد لفترة محددة — يُطبَّق تلقائياً في شاشة البيع</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="dc-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+
+      <div class="pg-grid" id="dc-main">
+        <form class="pg-form" id="dc-form" autocomplete="off">
+          <h2 id="dc-title">خصم جديد</h2>
+          <label>اسم الخصم (يظهر في الفاتورة)<input id="dc-name" required maxlength="60" placeholder="مثال: عرض الويك إند" /></label>
+          <label>يُطبَّق على
+            <select id="dc-scope">
+              <option value="all">كل الأصناف</option>
+              <option value="category">قسم</option>
+              <option value="product">صنف واحد</option>
+            </select>
+          </label>
+          <label id="dc-category-wrap" hidden>القسم<select id="dc-category"></select></label>
+          <label id="dc-product-wrap" hidden>الصنف<select id="dc-product"></select></label>
+          <div class="pg-row">
+            <label>نوع الخصم
+              <select id="dc-kind">
+                <option value="percent">نسبة %</option>
+                <option value="amount">مبلغ ثابت (ج.م)</option>
+              </select>
+            </label>
+            <label>القيمة<input id="dc-value" type="number" min="0" step="0.01" required /></label>
+          </div>
+          <div class="pg-row">
+            <label>من<input id="dc-start" type="datetime-local" required /></label>
+            <label>إلى<input id="dc-end" type="datetime-local" required /></label>
+          </div>
+          <label class="pg-check"><input id="dc-active" type="checkbox" checked /> مُفعَّل</label>
+          <div class="pg-msg" id="dc-msg"></div>
+          <div class="pg-actions">
+            <button type="submit" class="cx-btn cx-primary" id="dc-save">حفظ الخصم</button>
+            <button type="button" class="cx-btn" id="dc-new">جديد</button>
+          </div>
+        </form>
+
+        <section class="cx-body" id="dc-list"><div class="cx-empty">جارٍ التحميل…</div></section>
+      </div>
+    </div>
+    <script src="/discounts.js"></script>
+  </body>
+</html>

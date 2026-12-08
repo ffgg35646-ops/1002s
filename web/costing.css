@@ -1,0 +1,40 @@
+html, body { margin: 0; background: hsl(var(--background)); color: hsl(var(--foreground)); font-family: 'Cairo', sans-serif; }
+.cx-shell { max-width: 1400px; margin: 0 auto; padding: 20px 24px 40px; }
+.cx-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+.cx-top h1 { margin: 0; font-size: 24px; font-weight: 800; }
+.cx-top p { margin: 4px 0 0; font-size: 13px; color: hsl(var(--muted-foreground)); }
+.cx-top-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.cx-btn { height: 38px; padding: 0 16px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--card)); color: hsl(var(--foreground)); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cx-btn:hover { border-color: hsl(var(--primary)); }
+.cx-primary { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); border-color: transparent; }
+.cx-tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 1px solid hsl(var(--border)); padding-bottom: 10px; margin-bottom: 14px; }
+.cx-tab { height: 38px; padding: 0 14px; border-radius: 10px; border: 0; background: hsl(var(--secondary)); color: hsl(var(--foreground)); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+.cx-tab.active { background: #0abef0; color: #fff; }
+.cx-filters { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 12px 14px; margin-bottom: 14px; }
+.cx-filters label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: hsl(var(--muted-foreground)); }
+.cx-filters input, .cx-filters select { height: 38px; min-width: 160px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); padding: 0 10px; font: inherit; font-size: 14px; }
+.cx-note { font-size: 13px; color: hsl(var(--muted-foreground)); margin: 0 0 10px; min-height: 1px; }
+.cx-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+.cx-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 14px 16px; }
+.cx-card span { display: block; font-size: 13px; color: hsl(var(--muted-foreground)); }
+.cx-card strong { display: block; font-size: 22px; font-weight: 800; margin-top: 4px; }
+.cx-card .pos { color: #22c55e; } .cx-card .neg { color: #ef4444; }
+.cx-body { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; overflow: auto; }
+.cx-body table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.cx-body th { position: sticky; top: 0; background: #000; color: #fff; text-align: right; padding: 10px 12px; font-weight: 700; white-space: nowrap; }
+.cx-body td { padding: 9px 12px; border-bottom: 1px solid hsl(var(--border)); white-space: nowrap; }
+.cx-body tr.cx-sub td { background: hsl(var(--secondary)); font-size: 13px; }
+.cx-body tr.cx-total td { font-weight: 800; background: hsl(var(--secondary)); }
+.cx-body tr.cx-click { cursor: pointer; }
+.cx-body tr.cx-click:hover td { background: hsl(var(--secondary)); }
+.cx-num { font-variant-numeric: tabular-nums; }
+.cx-good { color: #22c55e; font-weight: 700; } .cx-bad { color: #ef4444; font-weight: 700; } .cx-warn { color: #f59e0b; font-weight: 700; }
+.cx-empty { padding: 40px; text-align: center; color: hsl(var(--muted-foreground)); }
+.cx-yield { width: 80px; height: 32px; border-radius: 8px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); text-align: center; font: inherit; }
+.cx-tag { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; background: hsl(var(--secondary)); }
+@media print {
+  .cx-top-actions, .cx-tabs, .cx-filters button { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  .cx-card, .cx-body, .cx-filters { border-color: #999 !important; background: #fff !important; color: #000 !important; }
+  .cx-body th { background: #000 !important; color: #fff !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}

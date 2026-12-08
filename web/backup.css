@@ -1,0 +1,16 @@
+.bk-shell { max-width: 1000px; }
+.bk-card { background: hsl(var(--card)); border: 1px solid hsl(var(--border)); border-radius: 14px; padding: 16px 18px; margin-bottom: 14px; }
+.bk-card h2, .bk-dialog h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; }
+.bk-card p, .bk-dialog p { margin: 0 0 12px; font-size: 13px; line-height: 1.8; color: hsl(var(--muted-foreground)); overflow-wrap: anywhere; }
+.bk-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+.bk-row label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 220px; font-size: 13px; font-weight: 700; }
+.bk-row label.bk-wide { flex-basis: 380px; }
+.bk-row input, .bk-row select { height: 38px; border-radius: 10px; border: 1px solid hsl(var(--border)); background: hsl(var(--secondary)); color: hsl(var(--foreground)); padding: 0 10px; font: inherit; font-weight: 400; }
+#bk-folder { direction: ltr; text-align: left; }
+.bk-list { max-height: 340px; }
+.bk-msg { position: sticky; top: 8px; z-index: 5; padding: 12px 16px; border-radius: 12px; margin-bottom: 14px; font-size: 14px; font-weight: 700; background: #166534; color: #fff; overflow-wrap: anywhere; }
+.bk-msg.bad { background: #991b1b; } .bk-msg.busy { background: #1e3a8a; }
+.bk-danger { background: #b91c1c; color: #fff; border-color: transparent; }
+.cx-btn:disabled { opacity: .5; cursor: wait; }
+.bk-dialog { margin: auto; max-width: 520px; border: 1px solid hsl(var(--border)); border-radius: 16px; padding: 22px; background: hsl(var(--card)); color: hsl(var(--foreground)); }
+.bk-dialog::backdrop { background: rgba(0, 0, 0, .6); }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self' app:; img-src 'self' app: data: blob:; style-src 'self' app: 'unsafe-inline'; font-src 'self' app: data:; script-src 'self' app:; connect-src 'self' app:" />
+    <title>تقرير المرتجعات</title>
+    <link rel="icon" type="image/png" href="/icon.png" />
+    <link rel="stylesheet" href="/fonts/fonts.css" />
+    <link rel="stylesheet" href="/assets/app.css" />
+    <link rel="stylesheet" href="/costing.css" />
+    <link rel="stylesheet" href="/pages.css" />
+    <script src="/theme-init.js"></script>
+  </head>
+  <body>
+    <div class="cx-shell">
+      <header class="cx-top">
+        <div>
+          <h1>تقرير المرتجعات</h1>
+          <p>كل مرتجع منفصل: رقم المرتجع، الفاتورة الأصلية، الأصناف والكميات، طريقة رد المبلغ والسبب</p>
+        </div>
+        <div class="cx-top-actions">
+          <button type="button" id="rf-print" class="cx-btn">طباعة التقرير</button>
+          <button type="button" id="rf-back" class="cx-btn cx-primary">رجوع ←</button>
+        </div>
+      </header>
+      <div id="rf-main">
+        <div class="cx-filters">
+          <label>من<input type="date" id="rf-from" /></label>
+          <label>إلى<input type="date" id="rf-to" /></label>
+          <label>الوردية<select id="rf-shift"></select></label>
+          <label>المستخدم<select id="rf-user"><option value="">الكل</option></select></label>
+          <label>طريقة الرد<select id="rf-method"><option value="">الكل</option></select></label>
+          <label>رقم المرتجع / الفاتورة<input id="rf-q" placeholder="بحث…" /></label>
+        </div>
+        <div class="cx-cards" id="rf-cards"></div>
+        <section class="cx-body" id="rf-list"><div class="cx-empty">جارٍ التحميل…</div></section>
+      </div>
+    </div>
+    <script src="/pages-common.js"></script>
+    <script src="/refunds-report.js"></script>
+  </body>
+</html>
