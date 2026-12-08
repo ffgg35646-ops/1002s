@@ -99,7 +99,7 @@ class OwnerControlLink {
     const code = String(record.data.code || '').trim().slice(0, 20);
     const storedPin = String(record.data.pin || '');
     let passwordHash = String(record.data.pin_hash || '');
-    if (!name || !code || (!storedPin && !passwordHash)) {
+    if (!name || !code || (!storedPin && !BCRYPT_HASH.test(passwordHash) && !BCRYPT_HASH.test(storedPin))) {
       throw new Error('سجل المدير في Staff لا يحتوي الاسم أو كود الدخول أو كلمة المرور');
     }
 
