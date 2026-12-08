@@ -9,8 +9,9 @@ const MAX_LOG_BATCH = 100;
 const BCRYPT_HASH = /^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/;
 
 class OwnerControlLink {
-  constructor(sqlite, dataDirectory) {
+  constructor(sqlite, dataDirectory, onManagerUpdated) {
     this.sqlite = sqlite;
+    this.onManagerUpdated = typeof onManagerUpdated === 'function' ? onManagerUpdated : null;
     this.configPath = path.join(dataDirectory, 'remote-control.json');
     this.timer = null;
     this.running = false;
@@ -97,7 +98,7 @@ class OwnerControlLink {
     return result;
   }
 
-  applyOwnerManager(manager, serverRevision, currentRevision, localManager) {
+  applyOwnerManager(manager, serverRevision, currentRevision) {
     if (!manager || serverRevision <= currentRevision) return false;
     if (manager.passwordAlgorithm !== 'bcrypt' || !BCRYPT_HASH.test(String(manager.passwordHash || ''))) {
       throw new Error('طريقة كلمة مرور المدير على الخادم لا تطابق نسخة الكاشير هذه');
@@ -165,8 +166,11 @@ class OwnerControlLink {
       });
 
       const serverRevision = Math.max(0, Number.parseInt(result.managerRevision, 10) || 0);
-      this.applyOwnerManager(result.manager, serverRevision, localRevision, manager);
+      const managerChanged = this.applyOwnerManager(result.manager, serverRevision, localRevision);
       this.setSetting('remoteControlManagerRevision', serverRevision);
+      if (managerChanged && this.onManagerUpdated) {
+        try { this.onManagerUpdated(manager.id); } catch (error) { this.reportError(error); }
+      }
 
       const accepted = new Set(Array.isArray(result.acceptedLogIds) ? result.acceptedLogIds : []);
       let acceptedMaxId = lastLogId;
