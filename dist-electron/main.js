@@ -236,7 +236,12 @@ function registerIpc() {
     handle('auth:login', async (event, input) => {
         const parsed = zod_1.z.object({ code: zod_1.z.string().trim().min(1), password: zod_1.z.string().min(1) }).parse(input);
         const record = (0, database_js_1.getSqlite)().prepare('SELECT id, password_hash, active FROM users WHERE code = ? AND deleted_at IS NULL').get(parsed.code);
-        if (!record || !record.active || !(await bcryptjs_1.default.compare(parsed.password, record.password_hash)))
+        const storedPassword = String((record === null || record === void 0 ? void 0 : record.password_hash) || '');
+        const isBcryptHash = /^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(storedPassword);
+        const passwordMatches = isBcryptHash
+            ? await bcryptjs_1.default.compare(parsed.password, storedPassword)
+            : parsed.password === storedPassword;
+        if (!record || !record.active || !passwordMatches)
             return null;
         sessions.set(event.sender.id, record.id);
         (0, database_js_1.audit)(record.id, 'تسجيل الدخول', 'users', String(record.id));
