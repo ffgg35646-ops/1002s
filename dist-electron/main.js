@@ -24,6 +24,7 @@ const local_backend_js_1 = require("./local-backend.js");
 const print_agent_js_1 = require("./print-agent.js");
 const lan_server_js_1 = require("./lan-server.js");
 const permissions_js_1 = require("./permissions.js");
+const owner_control_js_1 = require("./owner-control.js");
 const inventory_snapshots_js_1 = require("./inventory-snapshots.js");
 const sessions = new Map();
 const permissionList = ['dashboard', 'pos', 'kitchen', 'orders', 'tables', 'catalog', 'materials', 'purchases', 'delivery', 'reservations', 'wallets', 'shifts', 'reports', 'invoices', 'users', 'settings', 'customers', 'returns', 'expenses'];
@@ -1145,6 +1146,7 @@ const APP_URL = 'app://local/';
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.woff2': 'font/woff2', '.woff': 'font/woff', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.ico': 'image/x-icon' };
 let backend = null;
 let lan = null;
+let ownerControl = null;
 /**
  * The POS interface (web/) and its local API. The PC window reaches it under app://local/; phones and other
  * devices on the restaurant Wi-Fi reach the very same thing over http when "الدخول من الموبايل" is on
@@ -1317,6 +1319,16 @@ else if (!electron_1.app.isPackaged) {
 electron_1.protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 electron_1.app.whenReady().then(() => {
     (0, database_js_1.initializeDatabase)();
+    ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"), (managerId) => {
+        for (const win of electron_1.BrowserWindow.getAllWindows()) {
+            const webContentsId = win.webContents.id;
+            if (sessions.get(webContentsId) === managerId) {
+                sessions.delete(webContentsId);
+                win.webContents.reload();
+            }
+        }
+    });
+    ownerControl.start();
     registerAppProtocol();
     startLan();
     (0, print_agent_js_1.startPrintAgent)(() => electron_1.BrowserWindow.getAllWindows()[0]?.webContents ?? null);
@@ -1329,6 +1341,7 @@ electron_1.app.whenReady().then(() => {
     console.error('تعذر تهيئة قاعدة البيانات المحلية:', error);
     electron_1.app.quit();
 });
+electron_1.app.on('before-quit', () => { ownerControl?.stop(); });
 electron_1.app.on('window-all-closed', () => { if (process.platform !== 'darwin')
     electron_1.app.quit(); });
 electron_1.app.on('activate', () => { if (electron_1.BrowserWindow.getAllWindows().length === 0)

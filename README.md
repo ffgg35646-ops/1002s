@@ -23,3 +23,14 @@ The app uses the original SQLite database and migration set. On a portable launc
 ## Important verification limits
 
 The delivered input contained recovered Electron JavaScript and bundled web assets, not the original TypeScript/React authoring project. The original UI/backend runtime is retained from those recovered files; it is not a fresh source-level rebuild. JavaScript syntax and static integrity checks can be run here, but this environment does not have a Windows 7 machine or a connected npm registry. A Windows portable build and real device acceptance (login, all workflows, printers, LAN/mobile and backups) must pass before calling the package production-ready. Electron 22 is selected for the supplied Windows 7 compatibility target and is end-of-support upstream.
+
+## Owner program connection
+
+The owner program connects only to the manager account and the manager's lightweight activity log. The POS database, products, orders, payments and local workflows remain on this PC.
+
+1. Create a client from the owner program's control panel and copy the generated `remote-control.json`.
+2. Put that file inside the portable app's `Sufra POS Data` folder, beside `restaurant-pos.sqlite`.
+3. Start the POS while it has internet access. It checks the owner service at startup and every 60 seconds.
+4. The owner can then update the primary manager's name, login code, active state and password, and view the manager's audit entries.
+
+The owner service stores only the manager login hash, a client-token hash, a revision number and the allow-listed manager activity labels. It does not copy the POS database or business records.
