@@ -1319,17 +1319,11 @@ else if (!electron_1.app.isPackaged) {
 electron_1.protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }]);
 electron_1.app.whenReady().then(() => {
     (0, database_js_1.initializeDatabase)();
+    registerAppProtocol();
     ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"), (managerId) => {
-        for (const win of electron_1.BrowserWindow.getAllWindows()) {
-            const webContentsId = win.webContents.id;
-            if (sessions.get(webContentsId) === managerId) {
-                sessions.delete(webContentsId);
-                win.webContents.reload();
-            }
-        }
+        backend?.invalidateStaffSessions(managerId);
     });
     ownerControl.start();
-    registerAppProtocol();
     startLan();
     (0, print_agent_js_1.startPrintAgent)(() => electron_1.BrowserWindow.getAllWindows()[0]?.webContents ?? null);
     configureBackups();
