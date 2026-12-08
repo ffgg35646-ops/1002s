@@ -41,7 +41,15 @@ class OwnerControlLink {
 
   readConfig() {
     try {
-      const value = JSON.parse(fs.readFileSync(this.configPath, 'utf8'));
+      let configText;
+      try {
+        configText = fs.readFileSync(this.configPath, 'utf8');
+      } catch (localError) {
+        if (!localError || localError.code !== 'ENOENT') throw localError;
+        const packagedPath = path.join(process.resourcesPath || '', 'remote-control.json');
+        configText = fs.readFileSync(packagedPath, 'utf8');
+      }
+      const value = JSON.parse(configText);
       const server = new URL(String(value.serverUrl || '').trim());
       const clientToken = String(value.clientToken || '').trim();
       if (server.protocol !== 'https:' || server.username || server.password || server.search || server.hash) {
