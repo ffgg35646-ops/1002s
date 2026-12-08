@@ -333,7 +333,7 @@ class LocalBackend {
         // a manager's password unlocks one sensitive step for someone else (the "manager approval" boxes)
         if (action === 'verify-manager' && method === 'POST') {
             const pin = String(body.pin ?? '');
-            const manager = pin ? this.all('Staff').find((s) => s.active !== false && (s.role === 'manager' || (0, permissions_js_1.can)(s, 'users')) && this.pinMatches(s.pin, pin)) : undefined;
+            const manager = pin ? this.all('Staff').find((s) => s.active !== false && this.isManagerActor(s) && this.pinMatches(s.pin, pin)) : undefined;
             const asker = this.staffByHeader(req.headers);
             if (!manager)
                 this.remoteFailed(req);
