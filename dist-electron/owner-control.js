@@ -83,8 +83,16 @@ class OwnerControlLink {
     });
   }
 
+  getManagerRecord() {
+    const records = this.managerRecords();
+    const savedId = this.setting('remoteControlManagerStaffId', '');
+    const record = records.find(item => item.id === savedId) || records[0] || null;
+    if (record && record.id !== savedId) this.setSetting('remoteControlManagerStaffId', record.id);
+    return record;
+  }
+
   getManager() {
-    const record = this.managerRecords()[0];
+    const record = this.getManagerRecord();
     if (!record) return null;
 
     const name = String(record.data.name || '').trim().slice(0, 120);
@@ -138,9 +146,9 @@ class OwnerControlLink {
     // Start monitoring from link time; do not upload the restaurant's old audit history.
     if (!cursor || !cursor.createdAt || !cursor.id) {
       const latest = managerRows[managerRows.length - 1];
-      if (latest) this.setSetting('remoteControlAuditCursor', JSON.stringify({
-        createdAt: latest.createdAt,
-        id: latest.id
+      this.setSetting('remoteControlAuditCursor', JSON.stringify({
+        createdAt: latest ? latest.createdAt : new Date().toISOString(),
+        id: latest ? latest.id : ''
       }));
       return [];
     }
@@ -195,7 +203,7 @@ class OwnerControlLink {
       throw new Error('طريقة كلمة مرور المدير على الخادم لا تطابق نسخة الكاشير هذه');
     }
 
-    const current = this.managerRecords()[0];
+    const current = this.getManagerRecord();
     if (!current) throw new Error('حساب المدير المحلي في Staff غير موجود؛ لم يتم تطبيق التعديل');
 
     const name = String(manager.name || '').trim().slice(0, 120);
