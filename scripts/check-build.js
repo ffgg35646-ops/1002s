@@ -33,6 +33,9 @@ for (const forbidden of ['WhatsappMessageLog', 'whatsapp-logs', 'wa.me', 'whatsa
 }
 if (/CREATE TABLE IF NOT EXISTS\s+whatsapp_log/i.test(migration)) fail('A WhatsApp log table is still created by migrations.');
 if (!db.includes("DROP TABLE IF EXISTS whatsapp_log")) fail('Existing databases are not cleaned of the obsolete WhatsApp log table.');
+for (const starter of ["code: '1002'", "password: '2222'", "code: '1003'", "password: '3333'"]) {
+  if (!db.includes(starter)) fail(`Default cashier/waiter account seed is missing: ${starter}`);
+}
 
 if (pkg.main !== 'dist-electron/main.js') fail('The package entry point is not the recovered Electron main process.');
 for (const required of ['dist-electron/**/*', 'electron/**/*', 'web/**/*']) {
