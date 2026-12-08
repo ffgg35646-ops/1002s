@@ -100,6 +100,26 @@ function initializeDatabase() {
         for (const permission of permissions)
             addPermission.run(administrator.id, permission);
     }
+    // Create two starter staff accounts once; never overwrite an existing account with the same code.
+    const starterAccounts = [
+        { name: 'الكاشير', code: '1002', password: '2222', role: 'كاشير', permissions: ['pos', 'orders', 'invoices', 'shifts'] },
+        { name: 'الويتر', code: '1003', password: '3333', role: 'ويتر', permissions: ['pos', 'tables', 'orders', 'kitchen', 'shifts'] },
+    ];
+    const findStarter = sqlite.prepare('SELECT id FROM users WHERE code = ?');
+    const addStarter = sqlite.prepare('INSERT INTO users (name, code, password_hash, role, active, must_change_password, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, ?, ?)');
+    const addStarterPermission = sqlite.prepare('INSERT OR IGNORE INTO roles_permissions (user_id, permission, allowed) VALUES (?, ?, 1)');
+    const addStarterShift = sqlite.prepare("INSERT INTO shifts (user_id, opening_cash, opened_at, status) VALUES (?, 0, ?, 'open')");
+    for (const starter of starterAccounts) {
+        if (findStarter.get(starter.code))
+            continue;
+        const now = new Date().toISOString();
+        const created = addStarter.run(starter.name, starter.code, bcryptjs_1.default.hashSync(starter.password, 10), starter.role, now, now);
+        const userId = Number(created.lastInsertRowid);
+        for (const permission of starter.permissions)
+            addStarterPermission.run(userId, permission);
+        addStarterShift.run(userId, now);
+        audit(userId, 'إنشاء حساب افتراضي', 'users', String(userId), { role: starter.role });
+    }
     if (!sqlite.prepare('SELECT key FROM settings WHERE key = ?').get('businessName')) {
         const now = new Date().toISOString();
         const insert = sqlite.prepare('INSERT INTO settings (key, value, updated_at) VALUES (?, ?, ?)');
