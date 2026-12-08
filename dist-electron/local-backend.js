@@ -174,6 +174,13 @@ class LocalBackend {
     /** Signed-in staff per browser session: token → staff id. Kept in memory; a restart signs everyone out. */
     staffTokens = new Map();
     migrated = false;
+    invalidateStaffSessions(staffId) {
+        const id = String(staffId);
+        for (const [token, staff] of this.staffTokens) {
+            if (String(staff) === id)
+                this.staffTokens.delete(token);
+        }
+    }
     staffByHeader(headers) {
         const token = headers.get('x-staff-token') ?? '';
         const id = token ? this.staffTokens.get(token) : undefined;
@@ -254,13 +261,36 @@ class LocalBackend {
                 this.save('Staff', { ...staff, permissions: next });
         }
     }
+    pinMatches(storedPin, enteredPin) {
+        const stored = String(storedPin ?? '');
+        if (/^\$2[aby]\$\d\d\$[./A-Za-z0-9]{53}$/.test(stored)) {
+            try {
+                return bcryptjs_1.default.compareSync(String(enteredPin), stored);
+            }
+            catch {
+                return false;
+            }
+        }
+        return stored === String(enteredPin);
+    }
     findStaffLogin(login, pin) {
         const wanted = login.trim().toLowerCase();
-        return this.all('Staff').find((s) => s.active !== false && [s.code, s.phone, s.name].filter(Boolean).some((v) => String(v).trim().toLowerCase() === wanted) && String(s.pin ?? '') === pin) ?? null;
+        return this.all('Staff').find((s) => s.active !== false && [s.code, s.phone, s.name].filter(Boolean).some((v) => String(v).trim().toLowerCase() === wanted) && this.pinMatches(s.pin, pin)) ?? null;
     }
     publicStaff(staff) {
         const { pin: _p, pin_hash: _h, ...rest } = staff;
         return rest;
+    }
+    isManagerActor(staff) {
+        return !!staff && (staff.role === 'manager' || staff.role === 'مدير' || staff.permissions?.users === true);
+    }
+    auditManagedMutation(staff, action, entity, record) {
+        const tracked = new Set(['Staff', 'Product', 'Category', 'Combo', 'Order', 'AppSettings', 'Shift', 'Discount', 'RawMaterial', 'RawMaterialPurchase', 'PaymentMethod', 'Restaurant']);
+        if (!this.isManagerActor(staff) || !tracked.has(entity))
+            return;
+        const subject = record && (record.invoice_number || record.name || record.code || record.key || record.id);
+        const details = subject ? entity + ': ' + String(subject).slice(0, 100) : entity;
+        this.audit(staff, action, details, entity, String(record?.id ?? ''));
     }
     audit(staff, action, details, entity, id, extra = {}) {
         try {
@@ -303,7 +333,7 @@ class LocalBackend {
         // a manager's password unlocks one sensitive step for someone else (the "manager approval" boxes)
         if (action === 'verify-manager' && method === 'POST') {
             const pin = String(body.pin ?? '');
-            const manager = pin ? this.all('Staff').find((s) => s.active !== false && (s.role === 'manager' || (0, permissions_js_1.can)(s, 'users')) && String(s.pin ?? '') === pin) : undefined;
+            const manager = pin ? this.all('Staff').find((s) => s.active !== false && (s.role === 'manager' || (0, permissions_js_1.can)(s, 'users')) && this.pinMatches(s.pin, pin)) : undefined;
             const asker = this.staffByHeader(req.headers);
             if (!manager)
                 this.remoteFailed(req);
@@ -573,6 +603,7 @@ class LocalBackend {
             return fail(409, 'تم استلام نقدية هذا الطلب من الطيار من قبل');
         if (method === 'POST' && !sub) {
             const created = this.insert(entity, stampNew(entity === 'Order' ? this.uniqueInvoice((body ?? {}), '') : (body ?? {})), user);
+            this.auditManagedMutation(staff, 'إضافة سجل', entity, created);
             // A new restaurant starts with a cash drawer so the cashier can take payments right away.
             if (entity === 'Restaurant' && !this.find('PaymentMethod', { restaurant_id: created.id, type: 'cash' }).length) {
                 this.insert('PaymentMethod', { name: 'الخزينة النقدية', type: 'cash', balance: 0, phone: '', active: true, restaurant_id: created.id }, user);
@@ -585,14 +616,20 @@ class LocalBackend {
         }
         if (method === 'POST' && sub === 'bulk') {
             const list = Array.isArray(body) ? body : [];
-            return ok(this.db.transaction(() => list.map((item) => this.insert(entity, stampNew(item), user)))());
+            const created = this.db.transaction(() => list.map((item) => this.insert(entity, stampNew(item), user)))();
+            if (created.length)
+                this.auditManagedMutation(staff, 'إضافة مجموعة سجلات', entity, { name: created.length + ' سجل' });
+            return ok(created);
         }
         if (method === 'PUT' && sub === 'bulk') {
             const list = Array.isArray(body) ? body : [];
-            return ok(this.db.transaction(() => list.flatMap((item) => {
+            const updated = this.db.transaction(() => list.flatMap((item) => {
                 const existing = this.getOne(entity, String(item.id));
                 return existing ? [this.save(entity, (0, local_query_js_1.applyUpdate)(existing, stampEdit(this.strip(item))))] : [];
-            }))());
+            }))();
+            if (updated.length)
+                this.auditManagedMutation(staff, 'تعديل مجموعة سجلات', entity, { name: updated.length + ' سجل' });
+            return ok(updated);
         }
         if (method === 'PUT' && sub) {
             const existing = this.getOne(entity, sub);
@@ -602,7 +639,9 @@ class LocalBackend {
             // an older open delivery / dine-in order saved without an invoice number gets one now
             if (entity === 'Order' && !existing.invoice_number && !change.invoice_number && !Object.keys(change).some((k) => k.startsWith('$')) && ['delivery', 'dine_in'].includes(String(change.type ?? existing.type)) && !['cancelled'].includes(String(change.status ?? existing.status)))
                 change = { ...change, invoice_number: this.nextNumber('invoice') };
-            return ok(this.save(entity, (0, local_query_js_1.applyUpdate)(existing, stampEdit(entity === 'Order' ? this.uniqueInvoice(change, sub) : change))));
+            const saved = this.save(entity, (0, local_query_js_1.applyUpdate)(existing, stampEdit(entity === 'Order' ? this.uniqueInvoice(change, sub) : change)));
+            this.auditManagedMutation(staff, 'تعديل سجل', entity, saved);
+            return ok(saved);
         }
         if (method === 'DELETE' && sub) {
             // nothing disappears without a trace: the log keeps who deleted it and a copy of the record
