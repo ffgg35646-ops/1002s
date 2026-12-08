@@ -1321,7 +1321,10 @@ electron_1.app.whenReady().then(() => {
     (0, database_js_1.initializeDatabase)();
     registerAppProtocol();
     ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"), (managerId) => {
-        backend?.invalidateStaffSessions(managerId);
+        for (const [windowId, userId] of sessions.entries()) {
+            if (String(userId) === String(managerId))
+                sessions.delete(windowId);
+        }
     });
     ownerControl.start();
     startLan();
