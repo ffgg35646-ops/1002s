@@ -32,9 +32,11 @@ class OwnerControlLink {
     this.sqlite = sqlite;
     this.onManagerUpdated = typeof onManagerUpdated === 'function' ? onManagerUpdated : null;
     this.configPath = path.join(dataDirectory, 'remote-control.json');
+    this.statusPath = path.join(dataDirectory, 'owner-control-status.json');
     this.timer = null;
     this.running = false;
     this.lastError = '';
+    this.writeStatus({ status: 'waiting', message: 'في انتظار بدء المزامنة' });
   }
 
   readConfig() {
@@ -261,13 +263,17 @@ class OwnerControlLink {
     let config;
     try {
       config = this.readConfig();
-      if (!config) return false;
+      if (!config) {
+        this.writeStatus({ status: 'not-configured', message: 'ملف remote-control.json غير موجود في مجلد بيانات البرنامج', attemptedAt: new Date().toISOString() });
+        return false;
+      }
     } catch (error) {
       this.reportError(error);
       return false;
     }
 
     this.running = true;
+    this.writeStatus({ status: 'syncing', message: 'جاري الاتصال بخادم المالك', attemptedAt: new Date().toISOString() });
     try {
       const manager = this.getManager();
       if (!manager) {
@@ -304,6 +310,7 @@ class OwnerControlLink {
       }
 
       this.lastError = '';
+      this.writeStatus({ status: 'connected', message: 'تمت المزامنة بنجاح', syncedAt: new Date().toISOString(), serverTime: result.serverTime || null });
       return true;
     } catch (error) {
       this.reportError(error);
@@ -313,8 +320,26 @@ class OwnerControlLink {
     }
   }
 
+  writeStatus(value) {
+    try {
+      const temporaryPath = this.statusPath + '.tmp';
+      fs.writeFileSync(temporaryPath, JSON.stringify({
+        ...value,
+        checkedAt: new Date().toISOString()
+      }, null, 2), 'utf8');
+      fs.renameSync(temporaryPath, this.statusPath);
+    } catch (writeError) {
+      console.warn('[owner-control] تعذر حفظ تقرير المزامنة: ' + (writeError && writeError.message ? writeError.message : String(writeError)));
+    }
+  }
+
   reportError(error) {
     const message = error && error.message ? error.message : String(error);
+    this.writeStatus({
+      status: 'error',
+      message,
+      failedAt: new Date().toISOString()
+    });
     if (message !== this.lastError) {
       console.warn('[owner-control] ' + message);
       this.lastError = message;
