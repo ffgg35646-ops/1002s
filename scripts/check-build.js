@@ -32,7 +32,8 @@ if (!main.includes('new owner_control_js_1.OwnerControlLink') || !main.includes(
 for (const required of ["remote-control.json", "/api/client/sync", "manager-action", "managerStorageVersion: 1", "remoteControlManagerRevision", "remoteControlAuditCursor", "FROM users", "FROM audit_log", "UPDATE users SET name=?", "INSERT INTO audit_log"]) {
   if (!ownerControl.includes(required)) fail(`Owner control link is missing ${required}.`);
 }
-if (ownerControl.includes("entity='Staff'") || ownerControl.includes("entity='AuditLog'")) fail('Owner control must use the users and audit_log tables used by employee login.');
+if (!ownerControl.includes("FROM users") || !ownerControl.includes("FROM audit_log")) fail('Owner control must retain users and audit_log as the authoritative owner account and audit source.');
+if (!ownerControl.includes("SELECT id, data FROM app_records WHERE entity='Staff'") || !ownerControl.includes('staffData.pin_hash') || !ownerControl.includes('bcrypt.hashSync(passwordHash, 10)')) fail('Owner manager credentials must also be applied to the actual Staff login record.');
 if (!localBackend.includes('this.pinMatches(s, pin)')) fail('The actual Staff login does not verify the owner-managed bcrypt PIN.');
 if (!localBackend.includes('staff?.pin_hash')) fail('The actual Staff login does not verify the separate secure PIN hash.');
 if (!localBackend.includes('auditManagedMutation')) fail('Manager product/order/staff activity is not being audited.');
