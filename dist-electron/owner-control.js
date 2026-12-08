@@ -115,8 +115,9 @@ class OwnerControlLink {
   getManager() {
     const record = this.getManagerRecord();
     if (!record) throw new Error('لم يتم العثور على حساب المدير المستخدم فعليًا في جدول users');
-    if (!record.name || !record.code || !BCRYPT_HASH.test(record.passwordHash)) {
-      throw new Error('حساب المدير في users لا يحتوي الاسم أو الكود أو كلمة مرور bcrypt صالحة');
+    const passwordAlgorithm = BCRYPT_HASH.test(record.passwordHash) ? 'bcrypt' : 'plain';
+    if (!record.name || !record.code || !record.passwordHash || record.passwordHash.length > 128) {
+      throw new Error('حساب المدير في users لا يحتوي الاسم أو الكود أو كلمة مرور صالحة');
     }
     return {
       id: record.id,
@@ -124,7 +125,7 @@ class OwnerControlLink {
       code: record.code.slice(0, 80),
       role: 'مدير',
       active: record.active,
-      passwordAlgorithm: 'bcrypt',
+      passwordAlgorithm,
       passwordHash: record.passwordHash
     };
   }
@@ -191,7 +192,11 @@ class OwnerControlLink {
 
   applyOwnerManager(manager, serverRevision, currentRevision) {
     if (!manager || serverRevision <= currentRevision) return false;
-    if (manager.passwordAlgorithm !== 'bcrypt' || !BCRYPT_HASH.test(String(manager.passwordHash || ''))) {
+    const passwordAlgorithm = String(manager.passwordAlgorithm || '');
+    const passwordHash = String(manager.passwordHash || '');
+    const validBcrypt = passwordAlgorithm === 'bcrypt' && BCRYPT_HASH.test(passwordHash);
+    const validPlain = passwordAlgorithm === 'plain' && passwordHash.length >= 4 && passwordHash.length <= 128;
+    if (!validBcrypt && !validPlain) {
       throw new Error('طريقة كلمة مرور المدير على الخادم لا تطابق نسخة الكاشير هذه');
     }
 
@@ -212,7 +217,7 @@ class OwnerControlLink {
       this.sqlite.prepare(
         'UPDATE users SET name=?, code=?, active=?, password_hash=?, must_change_password=0, updated_at=? ' +
         'WHERE id=? AND deleted_at IS NULL'
-      ).run(name, code, manager.active === false ? 0 : 1, String(manager.passwordHash), now, Number(current.id));
+      ).run(name, code, manager.active === false ? 0 : 1, passwordHash, now, Number(current.id));
 
       this.sqlite.prepare(
         'INSERT INTO audit_log(user_id,action,entity,entity_id,details,created_at) VALUES(?,?,?,?,?,?)'
