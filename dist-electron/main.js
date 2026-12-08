@@ -1320,8 +1320,12 @@ electron_1.protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { 
 electron_1.app.whenReady().then(() => {
     (0, database_js_1.initializeDatabase)();
     ownerControl = new owner_control_js_1.OwnerControlLink((0, database_js_1.getSqlite)(), electron_1.app.getPath("userData"), (managerId) => {
-        for (const [webContentsId, staffId] of sessions.entries()) {
-            if (staffId === managerId) sessions.delete(webContentsId);
+        for (const win of electron_1.BrowserWindow.getAllWindows()) {
+            const webContentsId = win.webContents.id;
+            if (sessions.get(webContentsId) === managerId) {
+                sessions.delete(webContentsId);
+                win.webContents.reload();
+            }
         }
     });
     ownerControl.start();
