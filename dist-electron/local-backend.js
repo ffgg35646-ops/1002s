@@ -682,6 +682,8 @@ class LocalBackend {
             const { query: filter, data } = (body ?? {});
             const targets = this.find(entity, filter ?? {});
             this.db.transaction(() => targets.forEach((d) => this.save(entity, (0, local_query_js_1.applyUpdate)(d, stampEdit(data ?? {})))))();
+            if (targets.length)
+                this.auditManagedMutation(staff, 'تعديل مجموعة سجلات', entity, { name: targets.length + ' سجل' });
             return ok({ updated: targets.length });
         }
         if (method === 'POST' && sub === 'upsert') {
@@ -690,6 +692,8 @@ class LocalBackend {
                 const existing = key ? this.find(entity, { [key]: record[key] })[0] : null;
                 return existing ? this.save(entity, { ...existing, ...stampEdit(this.strip(record)) }) : this.insert(entity, stampNew(record), user);
             }))();
+            if (out.length)
+                this.auditManagedMutation(staff, 'مزامنة سجلات', entity, { name: out.length + ' سجل' });
             return ok(out);
         }
         if (method === 'POST' && sub === 'aggregate')
