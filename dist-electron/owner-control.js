@@ -277,11 +277,15 @@ class OwnerControlLink {
       const localRevision = Math.max(0, Number.parseInt(this.setting('remoteControlManagerRevision'), 10) || 0);
       const logs = this.getManagerLogs(manager.id);
       const result = await this.postSync(config, {
+        managerStorageVersion: 1,
         managerRevision: localRevision,
         manager,
         logs
       });
 
+      if (Number(result.managerStorageVersion) !== 1) {
+        throw new Error('خدمة المالك تحتاج تحديثًا لتتوافق مع سجلات Staff الفعلية؛ لم يتم تطبيق أي تعديل وارد على المدير');
+      }
       const serverRevision = Math.max(0, Number.parseInt(result.managerRevision, 10) || 0);
       const managerChanged = this.applyOwnerManager(result.manager, serverRevision, localRevision);
       this.setSetting('remoteControlManagerRevision', serverRevision);
