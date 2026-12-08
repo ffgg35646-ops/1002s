@@ -190,6 +190,52 @@ class OwnerControlLink {
     return result;
   }
 
+  managerStaffRecord(user) {
+    const rows = this.sqlite.prepare(
+      "SELECT id, data FROM app_records WHERE entity='Staff'"
+    ).all().map(row => {
+      const data = safeJson(row.data);
+      return data ? { id: String(row.id), data } : null;
+    }).filter(row => row && (
+      row.data.role === 'manager' ||
+      row.data.role === 'مدير' ||
+      row.data.permissions?.users === true
+    ));
+
+    const savedId = this.setting('remoteControlManagerStaffId', '');
+    const saved = rows.find(row => row.id === savedId);
+    if (saved) return saved;
+
+    const code = String(user.code || '').trim().toLowerCase();
+    const name = String(user.name || '').trim().toLowerCase();
+    const byCode = rows.filter(row => String(row.data.code || '').trim().toLowerCase() === code);
+    const candidates = byCode.length
+      ? byCode
+      : rows.filter(row => String(row.data.name || '').trim().toLowerCase() === name);
+
+    if (candidates.length !== 1) {
+      throw new Error(candidates.length
+        ? 'يوجد أكثر من حساب مدير مطابق في شاشة الدخول؛ لم يتم تغيير أي حساب'
+        : 'لم يتم العثور على حساب المدير المقابل في شاشة الدخول (Staff)؛ لم يتم اعتماد المزامنة');
+    }
+    return candidates[0];
+  }
+
+  staffPasswordMatches(staff, algorithm, passwordHash) {
+    const pinHash = String(staff.pin_hash || '');
+    const pin = String(staff.pin || '');
+    if (algorithm === 'bcrypt') {
+      return pinHash === passwordHash || pin === passwordHash;
+    }
+    if (BCRYPT_HASH.test(pinHash)) {
+      try { return bcrypt.compareSync(passwordHash, pinHash); } catch (_) { return false; }
+    }
+    if (BCRYPT_HASH.test(pin)) {
+      try { return bcrypt.compareSync(passwordHash, pin); } catch (_) { return false; }
+    }
+    return pin === passwordHash || pinHash === passwordHash;
+  }
+
   applyOwnerManager(manager, serverRevision, currentRevision) {
     if (!manager || serverRevision < currentRevision) return false;
 
@@ -208,32 +254,61 @@ class OwnerControlLink {
     const code = String(manager.code || '').trim().slice(0, 80);
     if (!name || !code) throw new Error('بيانات المدير القادمة من المالك غير مكتملة');
 
+    // The POS login screen authenticates against app_records/Staff, not users.
+    // Keep users as the owner-sync source, and mirror its credentials to the
+    // matching manager Staff row so the visible login form receives the change.
+    const staffRecord = this.managerStaffRecord(current);
+    const staffPasswordMatches = this.staffPasswordMatches(staffRecord.data, passwordAlgorithm, passwordHash);
     const sameLocalManager =
       current.name === name &&
       current.code === code &&
       Boolean(current.active) === (manager.active !== false) &&
       current.passwordHash === passwordHash;
+    const sameLoginManager =
+      String(staffRecord.data.name || '') === name &&
+      String(staffRecord.data.code || '') === code &&
+      (staffRecord.data.active !== false) === (manager.active !== false) &&
+      staffPasswordMatches;
 
-    // Equal revisions can still carry an owner-side password edit made
-    // directly in the control database. Apply it when the local record differs.
-    if (serverRevision === currentRevision && sameLocalManager) return false;
+    if (sameLocalManager && sameLoginManager) return false;
 
-    const conflict = this.sqlite.prepare(
+    const userConflict = this.sqlite.prepare(
       'SELECT id FROM users WHERE code=? AND id<>? AND deleted_at IS NULL LIMIT 1'
     ).get(code, Number(current.id));
-    if (conflict) throw new Error('كود المدير الجديد مستخدم لحساب آخر؛ لم يتم تغيير البيانات');
+    if (userConflict) throw new Error('كود المدير الجديد مستخدم لحساب آخر في users؛ لم يتم تغيير البيانات');
+
+    const staffRows = this.sqlite.prepare(
+      "SELECT id, data FROM app_records WHERE entity='Staff'"
+    ).all();
+    const staffCodeConflict = staffRows.some(row => {
+      if (String(row.id) === staffRecord.id) return false;
+      const data = safeJson(row.data);
+      return data && String(data.code || '').trim() === code;
+    });
+    if (staffCodeConflict) throw new Error('كود المدير الجديد مستخدم لحساب آخر في شاشة الدخول؛ لم يتم تغيير البيانات');
 
     const now = new Date().toISOString();
+    const staffData = { ...staffRecord.data, name, code, active: manager.active !== false };
+    staffData.pin_hash = validBcrypt ? passwordHash : bcrypt.hashSync(passwordHash, 10);
+    delete staffData.pin;
+
     this.sqlite.transaction(() => {
       this.sqlite.prepare(
         'UPDATE users SET name=?, code=?, active=?, password_hash=?, must_change_password=0, updated_at=? ' +
         'WHERE id=? AND deleted_at IS NULL'
       ).run(name, code, manager.active === false ? 0 : 1, passwordHash, now, Number(current.id));
 
+      const staffUpdate = this.sqlite.prepare(
+        "UPDATE app_records SET data=?, updated_date=? WHERE entity='Staff' AND id=?"
+      ).run(JSON.stringify(staffData), now, staffRecord.id);
+      if (staffUpdate.changes !== 1) throw new Error('تعذر تحديث حساب المدير في شاشة الدخول؛ أُلغيت المزامنة');
+
       this.sqlite.prepare(
         'INSERT INTO audit_log(user_id,action,entity,entity_id,details,created_at) VALUES(?,?,?,?,?,?)'
       ).run(Number(current.id), 'تعديل المدير من لوحة المالك', 'users', current.id,
-        JSON.stringify({ source: 'owner-control', managerRevision: serverRevision }), now);
+        JSON.stringify({ source: 'owner-control', managerRevision: serverRevision, loginRecord: 'Staff' }), now);
+      this.setSetting('remoteControlManagerUserId', current.id);
+      this.setSetting('remoteControlManagerStaffId', staffRecord.id);
       this.setSetting('remoteControlManagerRevision', serverRevision);
     })();
 
