@@ -292,7 +292,7 @@ class LocalBackend {
     }
     findStaffLogin(login, pin) {
         const wanted = login.trim().toLowerCase();
-        return this.all('Staff').find((s) => s.active !== false && [s.code, s.phone, s.name].filter(Boolean).some((v) => String(v).trim().toLowerCase() === wanted) && this.pinMatches(s.pin, pin)) ?? null;
+        return this.all('Staff').find((s) => s.active !== false && [s.code, s.phone, s.name].filter(Boolean).some((v) => String(v).trim().toLowerCase() === wanted) && this.pinMatches(s, pin)) ?? null;
     }
     publicStaff(staff) {
         const { pin: _p, pin_hash: _h, ...rest } = staff;
@@ -350,7 +350,7 @@ class LocalBackend {
         // a manager's password unlocks one sensitive step for someone else (the "manager approval" boxes)
         if (action === 'verify-manager' && method === 'POST') {
             const pin = String(body.pin ?? '');
-            const manager = pin ? this.all('Staff').find((s) => s.active !== false && this.isManagerActor(s) && this.pinMatches(s.pin, pin)) : undefined;
+            const manager = pin ? this.all('Staff').find((s) => s.active !== false && this.isManagerActor(s) && this.pinMatches(s, pin)) : undefined;
             const asker = this.staffByHeader(req.headers);
             if (!manager)
                 this.remoteFailed(req);
