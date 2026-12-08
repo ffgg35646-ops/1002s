@@ -33,8 +33,11 @@ for (const required of ["remote-control.json", "/api/client/sync", "manager-acti
   if (!ownerControl.includes(required)) fail(`Owner control link is missing ${required}.`);
 }
 if (ownerControl.includes('FROM users')) fail('Owner control must use the actual Staff records, not the separate users table.');
-if (!localBackend.includes('this.pinMatches(s.pin, pin)')) fail('The actual Staff login does not verify the owner-managed bcrypt PIN.');
+if (!localBackend.includes('this.pinMatches(s, pin)')) fail('The actual Staff login does not verify the owner-managed bcrypt PIN.');
+if (!localBackend.includes('staff?.pin_hash')) fail('The actual Staff login does not verify the separate secure PIN hash.');
 if (!localBackend.includes('auditManagedMutation')) fail('Manager product/order/staff activity is not being audited.');
+if (!localBackend.includes("delete source.pin_hash")) fail('Changing a staff PIN locally must clear the previous secure PIN hash.');
+if (!renderer.includes('اتركها فارغة للإبقاء على الحالية')) fail('The staff editor must preserve a password when its edit field is left blank.');
 
 // WhatsApp is deliberately absent from UI actions, routes, storage and local API bridges.
 for (const forbidden of ['WhatsappMessageLog', 'whatsapp-logs', 'wa.me', 'whatsapp://', 'C==="whatsapp"']) {
