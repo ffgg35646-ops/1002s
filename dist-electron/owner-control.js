@@ -191,7 +191,11 @@ class OwnerControlLink {
   }
 
   applyOwnerManager(manager, serverRevision, currentRevision) {
-    if (!manager || serverRevision <= currentRevision) return false;
+    if (!manager || serverRevision < currentRevision) return false;
+
+    const current = this.getManagerRecord();
+    if (!current) throw new Error('حساب المدير المحلي في users غير موجود؛ لم يتم تطبيق التعديل');
+
     const passwordAlgorithm = String(manager.passwordAlgorithm || '');
     const passwordHash = String(manager.passwordHash || '');
     const validBcrypt = passwordAlgorithm === 'bcrypt' && BCRYPT_HASH.test(passwordHash);
@@ -200,12 +204,19 @@ class OwnerControlLink {
       throw new Error('طريقة كلمة مرور المدير على الخادم لا تطابق نسخة الكاشير هذه');
     }
 
-    const current = this.getManagerRecord();
-    if (!current) throw new Error('حساب المدير المحلي في users غير موجود؛ لم يتم تطبيق التعديل');
-
     const name = String(manager.name || '').trim().slice(0, 120);
     const code = String(manager.code || '').trim().slice(0, 80);
     if (!name || !code) throw new Error('بيانات المدير القادمة من المالك غير مكتملة');
+
+    const sameLocalManager =
+      current.name === name &&
+      current.code === code &&
+      Boolean(current.active) === (manager.active !== false) &&
+      current.passwordHash === passwordHash;
+
+    // Equal revisions can still carry an owner-side password edit made
+    // directly in the control database. Apply it when the local record differs.
+    if (serverRevision === currentRevision && sameLocalManager) return false;
 
     const conflict = this.sqlite.prepare(
       'SELECT id FROM users WHERE code=? AND id<>? AND deleted_at IS NULL LIMIT 1'
@@ -222,7 +233,7 @@ class OwnerControlLink {
       this.sqlite.prepare(
         'INSERT INTO audit_log(user_id,action,entity,entity_id,details,created_at) VALUES(?,?,?,?,?,?)'
       ).run(Number(current.id), 'تعديل المدير من لوحة المالك', 'users', current.id,
-        JSON.stringify({ source: 'owner-control' }), now);
+        JSON.stringify({ source: 'owner-control', managerRevision: serverRevision }), now);
       this.setSetting('remoteControlManagerRevision', serverRevision);
     })();
 
