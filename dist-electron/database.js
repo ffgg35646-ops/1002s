@@ -84,7 +84,7 @@ function initializeDatabase() {
     const admin = sqlite.prepare('SELECT id FROM users WHERE code = ?').get('1001');
     if (!admin) {
         const now = new Date().toISOString();
-        const result = sqlite.prepare('INSERT INTO users (name, code, password_hash, role, active, must_change_password, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, ?, ?)').run('مدير المطعم', '1001', bcryptjs_1.default.hashSync('1234', 10), 'مدير', now, now);
+        const result = sqlite.prepare('INSERT INTO users (name, code, password_hash, role, active, must_change_password, created_at, updated_at) VALUES (?, ?, ?, ?, 1, 1, ?, ?)').run('مدير المطعم', '1001', bcryptjs_1.default.hashSync('12345', 10), 'مدير', now, now);
         const insertPermission = sqlite.prepare('INSERT INTO roles_permissions (user_id, permission, allowed) VALUES (?, ?, 1)');
         for (const permission of permissions)
             insertPermission.run(result.lastInsertRowid, permission);
@@ -94,8 +94,9 @@ function initializeDatabase() {
     const administrator = sqlite.prepare("SELECT id FROM users WHERE code = '1001' AND role = 'مدير'").get();
     if (administrator) {
         const adminPassword = sqlite.prepare('SELECT password_hash AS hash FROM users WHERE id=?').get(administrator.id);
-        if (bcryptjs_1.default.compareSync('1234', adminPassword.hash))
-            sqlite.prepare('UPDATE users SET must_change_password=1 WHERE id=?').run(administrator.id);
+        if (bcryptjs_1.default.compareSync('1234', adminPassword.hash)) {
+            sqlite.prepare('UPDATE users SET password_hash=?, must_change_password=1, updated_at=? WHERE id=?').run(bcryptjs_1.default.hashSync('12345', 10), new Date().toISOString(), administrator.id);
+        }
         const addPermission = sqlite.prepare('INSERT OR IGNORE INTO roles_permissions (user_id, permission, allowed) VALUES (?, ?, 1)');
         for (const permission of permissions)
             addPermission.run(administrator.id, permission);
