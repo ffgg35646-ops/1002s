@@ -11,6 +11,7 @@ const main = read('dist-electron/main.js');
 const preload = read('dist-electron/preload.js');
 const renderer = read('web/assets/app.js');
 const db = read('dist-electron/database.js');
+const ownerControl = read('dist-electron/owner-control.js');
 const migration = fs.readdirSync(path.join(root, 'electron', 'migrations'))
   .filter(name => name.endsWith('.sql'))
   .map(name => read(path.join('electron', 'migrations', name)))
@@ -26,6 +27,10 @@ for (const forbidden of ['licenseStatus', 'activateLicense', 'refreshLicense']) 
 }
 if (!main.includes("window.loadURL(APP_URL)")) fail('The main window does not load the POS directly.');
 if (!main.includes("handle('auth:login'")) fail('Employee login handler is missing.');
+if (!main.includes('new owner_control_js_1.OwnerControlLink') || !main.includes('ownerControl.start()')) fail('Owner control synchronization is not started.');
+for (const required of ["remote-control.json", "/api/client/sync", "manager-action", "remoteControlManagerRevision", "remoteControlLastAuditId"]) {
+  if (!ownerControl.includes(required)) fail(`Owner control link is missing ${required}.`);
+}
 
 // WhatsApp is deliberately absent from UI actions, routes, storage and local API bridges.
 for (const forbidden of ['WhatsappMessageLog', 'whatsapp-logs', 'wa.me', 'whatsapp://', 'C==="whatsapp"']) {
